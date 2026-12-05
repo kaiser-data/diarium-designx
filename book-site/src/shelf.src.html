@@ -28,29 +28,27 @@ body.leave #gl{opacity:0;transition:opacity .4s}
 .next-page{font-family:"Special Elite",monospace;font-size:13px;color:var(--cream);text-decoration:none;padding:8px 14px;border-radius:18px;background:rgba(20,12,6,.45)}
 .next-page:hover{background:rgba(20,12,6,.7)}
 .next-page.first{margin-left:auto}
-.hint{position:fixed;left:0;right:0;bottom:28px;text-align:center;font-family:"Caveat",cursive;font-size:24px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.hint{position:fixed;left:0;right:0;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 66px);text-align:center;font-family:"Caveat",cursive;font-size:24px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
 #tip{position:fixed;left:0;top:0;padding:10px 14px;border-radius:12px;background:rgba(246,240,226,.95);color:#2b2118;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:6}
 #tip.on{opacity:1}
 #tip b{display:block;font-family:"Caveat",cursive;font-size:26px;line-height:1}
 #tip span{font-family:"Special Elite",monospace;font-size:12px;color:#5a4a3b}
 #list{position:fixed;left:-9999px;top:0}
 #list button:focus-visible{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);padding:8px 14px;background:rgba(20,12,6,.8);border-radius:18px}
-.icons{margin-left:auto;display:flex;gap:10px}
-.icon-link{display:block;width:46px;height:46px;border-radius:50%;background:rgba(20,12,6,.45) center/32px no-repeat;transition:background-color .2s,transform .2s}
-.icon-link:hover{background-color:rgba(20,12,6,.75);transform:translateY(-1px)}
-.icon-link.book{background-image:url({{IMG:icon-book.png}})}
-.icon-link.mic{background-image:url({{IMG:icon-mic.png}})}
+.bar{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;align-items:center;z-index:5;padding:5px;border-radius:30px;background:rgba(20,12,6,.6);border:1px solid rgba(243,233,210,.1);box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nav-icon{flex:none;display:block;width:44px;height:44px;border-radius:50%;background:center/30px no-repeat;transition:background-color .15s,transform .15s}
+.nav-icon:hover{background-color:rgba(243,233,210,.12)}
+.nav-icon:active{transform:scale(.92)}
+.nav-icon.book{background-image:url({{IMG:icon-book.png}})}
+.nav-icon.mic{background-image:url({{IMG:icon-mic.png}})}
 #assets{display:none}
 </style>
 </head>
 <body data-root="{{ROOT}}">
 <div class="room" aria-hidden="true"></div>
 <canvas id="gl" aria-label="Mika's bookshelf with four diaries"></canvas>
-<header class="top">
-  <span class="word">Diarium</span>
-  <nav class="icons"><a class="icon-link mic" href="{{ROOT}}recorder/index.html" title="Tape recorder" aria-label="Tape recorder"></a></nav>
-</header>
 <p class="hint">pick a diary</p>
+<nav class="bar" aria-label="Go to"><a class="nav-icon book" href="{{ROOT}}index.html" title="Italy diary" aria-label="Italy diary"></a><a class="nav-icon mic" href="{{ROOT}}recorder/index.html" title="Tape recorder" aria-label="Tape recorder"></a></nav>
 <div id="tip" aria-hidden="true"></div>
 <nav id="list" aria-label="Diaries"></nav>
 <div id="assets" aria-hidden="true">

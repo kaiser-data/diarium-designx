@@ -23,20 +23,22 @@
 .icon-link.mic{background-image:url({{IMG:icon-mic.png}})}
 .dx-top .icon-link{background-color:rgba(255,255,255,.09)}
 .dx-top .icon-link:hover{background-color:rgba(255,255,255,.17)}
+.dx-row{display:flex;align-items:center;gap:10px}
+.dx-book{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.07) url({{IMG:icon-book.png}}) center/30px no-repeat;border:1px solid rgba(255,255,255,.08);transition:background-color .15s}
+.dx-book:hover{background-color:rgba(255,255,255,.15)}
 .dx-help{font:12px ui-monospace,Menlo,monospace;color:#8b8d90}
 .dx-help b{color:#c3c4c4;font-weight:600}
 body:has(.scene.browsing) .dx-panel{visibility:hidden}
 @media (max-height:760px){main{padding-bottom:120px!important}}
 </style>
-<header class="dx-top">
-  <span class="dx-word">Diarium</span>
-  <nav class="icons"><a class="icon-link book" href="../shelf/index.html" title="Bookshelf" aria-label="Bookshelf"></a></nav>
-</header>
 <div class="dx-panel">
   <p id="tape-now" aria-live="polite"></p>
+  <div class="dx-row">
   <div id="tape-voices" role="group" aria-label="Voice for the diary summaries">
     <button data-voice="story" aria-pressed="true">Story</button>
     <button data-voice="radio" aria-pressed="false">Radio</button>
     <button data-voice="mika" aria-pressed="false">Mika</button>
+  </div>
+  <a class="dx-book" href="../shelf/index.html" title="Bookshelf" aria-label="Bookshelf"></a>
   </div>
 </div>

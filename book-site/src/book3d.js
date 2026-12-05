@@ -575,7 +575,7 @@ function openBook() {
     else if (k < 0.8) p = 0.055 + (Math.PI - 0.055) * ease((k - 0.14) / 0.66);
     else { const q = (k - 0.8) / 0.2; p = Math.PI - 0.045 * Math.sin(Math.PI * q) * (1 - q); if (!thumped) { thumped = true; play("close", { gain: 0.45, rate: 0.82 }); } }
     setPhi(p); view = ease(Math.min(1, k * 1.05));
-  }, () => { setPhi(Math.PI); state = "open"; updateUI(); $("#next").focus({ preventScroll: true }); });
+  }, () => { setPhi(Math.PI); state = "open"; updateUI(); });
 }
 function closeBook() {
   if (state !== "open" || turns.length) return; state = "closing";
@@ -689,12 +689,11 @@ function play(k, o = {}) {
 
 /* ---------- controls ---------- */
 function updateUI() {
-  const s = leftCount; $("#pos").textContent = `${2 * s + 1}–${2 * s + 2} of ${PAGES}`;
+  const s = leftCount; $("#pos").innerHTML = `${2 * s + 1}–${2 * s + 2} <small>/ ${PAGES}</small>`; $("#pos").setAttribute("aria-label", `Pages ${2 * s + 1} and ${2 * s + 2} of ${PAGES}`);
   $("#prev").disabled = s === 0 || state !== "open"; $("#next").disabled = s === N || state !== "open";
 }
 $("#openbtn").addEventListener("click", openBook);
 $("#next").addEventListener("click", turnNext); $("#prev").addEventListener("click", turnPrev); $("#close").addEventListener("click", closeBook);
-$("#snd").addEventListener("click", () => { sound = !sound; $("#snd").setAttribute("aria-pressed", sound); $("#snd").textContent = sound ? "Sound on" : "Sound off"; });
 addEventListener("keydown", (e) => {
   if (state === "closed") { if (e.key === "ArrowRight") { initAudio(); openBook(); } return; }
   if (e.key === "ArrowRight") turnNext(); else if (e.key === "ArrowLeft") turnPrev(); else if (e.key === "Escape") closeBook();
