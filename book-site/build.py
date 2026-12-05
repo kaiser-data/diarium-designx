@@ -10,7 +10,7 @@ Run: python3 -I book-site/build.py [--2d]"""
 import base64, json, os, pathlib, re, shutil, subprocess, sys
 HERE = pathlib.Path(__file__).resolve().parent
 NODE_MODULES = pathlib.Path("/Users/marty/claude-projects/products/github-stars-analyzer/node_modules")  # three r184 + esbuild
-MIME = {".woff2": "font/woff2", ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg"}
+MIME = {".woff2": "font/woff2", ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg", ".webp": "image/webp"}
 DIST, SITE = HERE / "dist", HERE.parent / "desktop" / "site"
 FIRST = "italy"
 uri = lambda p: f"data:{MIME[p.suffix]};base64,{base64.b64encode(p.read_bytes()).decode()}"

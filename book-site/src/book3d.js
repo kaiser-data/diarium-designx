@@ -184,6 +184,35 @@ function ticket(g, it, rnd) {
   t.globalCompositeOperation = "multiply"; const fade = t.createLinearGradient(0, 0, W, H); fade.addColorStop(0, "rgba(255,250,235,0)"); fade.addColorStop(1, "rgba(190,160,110,.25)"); t.fillStyle = fade; t.fillRect(0, 0, W, H);
   g.save(); g.translate(it.x * cw + W / 2, it.y * ch + H / 2); g.rotate(it.rot * R2); shadowed(g, 1.1, 0.5); g.drawImage(c, -W / 2, -H / 2); g.restore();
 }
+// a till receipt: thermal paper, torn zigzag ends, shop name, items, total
+function receipt(g, it, rnd) {
+  const W = it.w * cw, fs = W * 0.075, lh = fs * 1.45, rows = 4 + it.lines.length, H = lh * (rows + 2.4), c = document.createElement("canvas"); c.width = Math.ceil(W); c.height = Math.ceil(H);
+  const t = c.getContext("2d"), z = W / 18;
+  t.beginPath(); t.moveTo(0, z); for (let i = 0; i <= 18; i++) t.lineTo(i * z, i % 2 ? 0 : z);
+  t.lineTo(W, H - z); for (let i = 18; i >= 0; i--) t.lineTo(i * z, i % 2 ? H : H - z); t.closePath(); t.fillStyle = "#f8f4ea"; t.fill();
+  const gr = t.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, "rgba(160,140,100,.12)"); gr.addColorStop(0.5, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(160,140,100,.16)"); t.fillStyle = gr; t.fill();
+  t.fillStyle = "rgba(40,36,32,.82)"; t.textBaseline = "top"; t.font = `400 ${fs * 1.15}px "Special Elite"`; t.textAlign = "center"; t.fillText(it.shop, W / 2, lh * 0.9);
+  t.font = `400 ${fs * 0.8}px "Special Elite"`; t.fillText(it.date, W / 2, lh * 2.05);
+  t.font = `400 ${fs}px "Special Elite"`; const dash = "-".repeat(22);
+  t.fillText(dash, W / 2, lh * 2.9);
+  it.lines.forEach(([a, b], i) => { t.textAlign = "left"; t.fillText(a, W * 0.08, lh * (3.8 + i)); t.textAlign = "right"; t.fillText(b, W * 0.92, lh * (3.8 + i)); });
+  const y = lh * (3.8 + it.lines.length); t.textAlign = "center"; t.fillText(dash, W / 2, y);
+  t.textAlign = "left"; t.font = `400 ${fs * 1.1}px "Special Elite"`; t.fillText("TOTALE", W * 0.08, y + lh * 0.9); t.textAlign = "right"; t.fillText(it.total, W * 0.92, y + lh * 0.9);
+  t.textAlign = "center"; t.font = `400 ${fs * 0.85}px "Special Elite"`; t.fillText(it.thanks || "GRAZIE!", W / 2, y + lh * 2.1);
+  g.save(); g.translate(it.x * cw + W / 2, it.y * ch + H / 2); g.rotate(it.rot * R2); shadowed(g, 1, 0.45); g.drawImage(c, -W / 2, -H / 2); g.restore();
+  return { cx: it.x * cw + W / 2, cy: it.y * ch + H / 2, W, H };
+}
+// washi tape: coloured, patterned, a little see-through
+function washi(g, it, rnd) {
+  const L = it.len * cw, Wt = 4.2 * cw;
+  g.save(); g.translate(it.x * cw, it.y * ch); g.rotate(it.rot * R2); g.globalAlpha = 0.82;
+  g.beginPath(); g.moveTo(-L / 2, -Wt / 2); g.lineTo(L / 2, -Wt / 2); for (let i = 0; i <= 5; i++) g.lineTo(L / 2 + (i % 2 ? 0.6 * cw : 0), -Wt / 2 + (Wt * i) / 5);
+  g.lineTo(-L / 2, Wt / 2); for (let i = 5; i >= 0; i--) g.lineTo(-L / 2 - (i % 2 ? 0.6 * cw : 0), -Wt / 2 + (Wt * i) / 5); g.closePath();
+  g.fillStyle = it.col; g.fill(); g.clip(); g.fillStyle = "rgba(255,255,255,.55)";
+  if (it.pat === "stripes") for (let x = -L; x < L; x += 2.2 * cw) { g.save(); g.translate(x, 0); g.rotate(0.6); g.fillRect(-0.4 * cw, -Wt, 0.8 * cw, Wt * 2); g.restore(); }
+  else for (let x = -L / 2; x < L / 2; x += 1.8 * cw) for (let y = -Wt / 2 + 0.9 * cw; y < Wt / 2; y += 1.8 * cw) { g.beginPath(); g.arc(x + ((y / cw) % 2) * 0.9 * cw, y, 0.38 * cw, 0, 7); g.fill(); }
+  g.restore();
+}
 function doodle(g, it, rnd) {
   const x = it.x * cw, y = it.y * ch, s = it.s * cw;
   g.save(); ink(g); g.strokeStyle = g.fillStyle = INK[it.c || "blue"]; g.lineWidth = 0.42 * cw; g.lineCap = g.lineJoin = "round"; g.globalAlpha = 0.85; g.beginPath();
@@ -202,6 +231,8 @@ function items(g, list, rnd) {
     if (it.p === "photo") { normal(g); const b = photo(g, it.k, it.x, it.y, it.w, it.rot, it, rnd); if (it.tape) tapeOn(g, b, it.rot, it.tape, rnd); }
     else if (it.p === "img") { normal(g); const b = cutout(g, it, rnd); normal(g); if (it.tape) tapeOn(g, b, it.rot, it.tape, rnd); }
     else if (it.p === "ticket") { normal(g); ticket(g, it, rnd); }
+    else if (it.p === "receipt") { normal(g); const b = receipt(g, it, rnd); if (it.tape) tapeOn(g, b, it.rot, it.tape, rnd); }
+    else if (it.p === "washi") { normal(g); washi(g, it, rnd); }
     else if (it.p === "note") hand(g, it.s, it.x, it.y, it.size, { c: it.c || "blue", rot: it.rot, rnd, maxW: 90 });
     else doodle(g, it, rnd);
   }
@@ -614,7 +645,7 @@ canvas.addEventListener("pointerdown", (e) => {
   if (!canTurn()) return;
   const p = bookPoint(e, Y0 + 0.01); if (!onBook(p, false)) return;
   const dir = p.x > 0 ? 1 : -1;
-  if (dir > 0 && leftCount === N) { location.href = ROOT + "desk/"; return; }
+  if (dir > 0 && leftCount === N) { location.href = ROOT + "desk/index.html"; return; }
   if ((dir > 0 && leftCount >= N) || (dir < 0 && leftCount <= 0)) return;
   // screen positions of the spine and both outer edges, to map the pointer to the sheet angle
   const y = Y0 + 0.02, s = proj(0, y, 0), r = proj(W, y, 0), l = proj(-W, y, 0);
