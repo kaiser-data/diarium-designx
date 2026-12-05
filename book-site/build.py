@@ -65,7 +65,57 @@ else:
     shelf = (HERE / "src" / "shelf.src.html").read_text().replace("{{ROOT}}", "../")
     write("shelf/index.html", finish(shelf, "{{JS:shelf.bundle.js}}", shelf_js, {"{{BOOKS_JS}}": "\n".join(books.values())}))
 
+# page 2: the partner's Type Recorder, patched so its cassettes are the diaries (ElevenLabs summaries + your own recordings)
+RECORDER_SRC = HERE.parent / "page2-design" / "Type Recorder" / "Type-Recorder.html"
+def build_recorder():
+    if not RECORDER_SRC.exists(): print("recorder: design not found, skipped"); return
+    s = RECORDER_SRC.read_text()
+    def rep(a, b, count=1):
+        nonlocal s
+        if s.count(a) != count: sys.exit(f"recorder patch failed ({s.count(a)}x): {a[:70]}")
+        s = s.replace(a, b)
+    rep('<html lang="cs">', '<html lang="en">'); rep("<title>Type Recorder</title>", "<title>Diarium · Tape recorder</title>")
+    a = s.index("const library=["); b = s.index("];", a) + 2
+    s = s[:a] + """const library=[
+    ['Italy by train','Jun 2026',0x2e4a37,'#2e4a37'],
+    ['Lisboa','Mar 2026',0xb4573b,'#a84e33'],
+    ['Iceland','Sep 2025',0x26344f,'#26344f'],
+    ['First year in Berlin','2025',0xc7a24f,'#9a7a2a'],
+    ['My tape','record here',0xd9d2bf,'#6b6250']
+  ];""" + s[b:]
+    for cz, en in [("Interaktivní kazetový rekordér", "Tape recorder with Mika's diaries"), ("Otevřít krytku mazání", "Open the delete guard"), ("Přetočit vpřed", "Fast forward"),
+                   ("Přetočit zpět", "Rewind"), ("Spustit demo nahrávání", "Record"), ("Vymazat záznam", "Delete recording"), ("Zasunout kazetu", "Insert cassette"),
+                   ("Vysunout kazetu", "Eject cassette"), ('aria-label="Pozastavit"', 'aria-label="Play or pause"'),
+                   ("Předchozí kazeta", "Previous cassette"), ("Další kazeta", "Next cassette"), ("Demo ovládání", "Tape recorder"),
+                   ("Demo záznam vymazán", "Recording erased"), ("Kazeta je vložená", "Cassette inserted"), ("Kazeta je vysunutá", "Cassette ejected"),
+                   ("Krytka mazání otevřená", "Delete guard open"), ("Nejdřív zasuň kazetu", "Insert a cassette first"), ("Probíhá demo nahrávání", "Recording"),
+                   ("Přetáčení vpřed", "Fast forward"), ("Přetáčení zpět", "Rewinding"), ("'Pozastaveno'", "'Paused'"), ("'Vložit · '", "'Insert · '"),
+                   ("Tažením nakloníš rekordér. Klepnutím na sklo vysuneš kazetu.", "Click the glass lid to change the cassette."),
+                   ("Vyber kazetu přejetím nebo klepnutím na náhled. Klepnutím na velkou kazetu ji vložíš.", "Swipe or click to pick a diary, click the big cassette to insert it."),
+                   ("'cs-CZ'", "'de-DE'")]:
+        if cz in s: s = s.replace(cz, en)
+    # ▶Ⅱ plays: the tape logic gets the keys first, the deck shows a play state
+    rep("const action=key.dataset.action;\n  setMode(action);", "const action=key.dataset.action;\n  if(window.TAPE&&window.TAPE.key(action))return;\n  setMode(action);")
+    rep("case 'record':elapsed+=seconds;end=Math.max(end,elapsed);break;", "case 'play':elapsed=window.TAPE?window.TAPE.time():elapsed+seconds;break;\n    case 'record':elapsed+=seconds;end=Math.max(end,elapsed);break;")
+    rep("scene.addEventListener('click',event=>{if(suppressClick && event.detail){event.stopImmediatePropagation();suppressClick=false}},true);",
+        "scene.addEventListener('click',event=>{if(suppressClick && event.detail){event.stopImmediatePropagation();suppressClick=false}},true);\n"
+        "window.REC={setMode,get mode(){return mode},get elapsed(){return elapsed},set elapsed(v){elapsed=v;renderTime()},get end(){return end},set end(v){end=v},status:t=>{status.textContent=t},current:()=>ejected?-1:0};")
+    rep("['DELETE','◀◀','▶▶','Ⅱ','REC']", "['DELETE','◀◀','▶▶','▶Ⅱ','REC']")
+    rep("({record:'●',pause:'Ⅱ',back:'◀◀',forward:'▶▶'})", "({record:'●',pause:'Ⅱ',play:'▶',back:'◀◀',forward:'▶▶'})")
+    rep("const pressed=key.action===mode||key.action===held;", "const pressed=key.action===mode||(mode==='play'&&key.action==='pause')||key.action===held;")
+    rep("suppressClick=false;toggleTape();clickSound(true);updateGallery();", "suppressClick=false;toggleTape();clickSound(true);updateGallery();\n    if(window.TAPE)ejected?window.TAPE.ejected(chosen):window.TAPE.inserted(chosen);")
+    rep("  function activate(action){", "  window.REC.current=()=>ejected?-1:chosen;\n  function activate(action){")
+    ui = (HERE / "src" / "recorder-ui.html").read_text()
+    js = (HERE / "src" / "recorder-tape.js").read_text()
+    rep("</html>", ui + "\n<script>\n" + js + "\n</script>\n</html>")
+    s = inline_assets(s)
+    write("recorder/index.html", s)
+    adir = DIST / "recorder" / "audio"; adir.mkdir(parents=True, exist_ok=True)
+    for f in (HERE / "assets" / "tape").glob("*.mp3"): shutil.copyfile(f, adir / f.name)
+
+if "--2d" not in sys.argv: build_recorder()
+
 # copy into the live site folder, keeping desk/ (built separately) untouched
-for p in DIST.rglob("*.html"):
+for p in list(DIST.rglob("*.html")) + list(DIST.rglob("*.mp3")):
     dst = SITE / p.relative_to(DIST); dst.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(p, dst)
 print(f"copied to {SITE}")

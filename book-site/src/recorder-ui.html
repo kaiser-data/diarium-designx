@@ -1,0 +1,37 @@
+<!-- Diarium additions to the Type Recorder page: header, voice choice, what's on the tape -->
+<style>
+@font-face{font-family:"Fraunces";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/fraunces-var.woff2}}) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Caveat";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/caveat-var.woff2}}) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Special Elite";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/special-elite-400.woff2}}) format("woff2");font-weight:400;font-display:swap}
+.dx-top{position:fixed;left:28px;right:28px;top:22px;display:flex;align-items:baseline;gap:16px;z-index:20;color:#f3e9d2;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.dx-word{font-family:"Fraunces",serif;font-weight:560;font-size:26px;letter-spacing:-.02em}
+.dx-sub{font-family:"Special Elite",monospace;font-size:13px;opacity:.8}
+.dx-link{font-family:"Special Elite",monospace;font-size:13px;color:#f3e9d2;text-decoration:none;padding:8px 14px;border-radius:18px;background:rgba(255,255,255,.07)}
+.dx-link:hover{background:rgba(255,255,255,.14)}
+.dx-link.first{margin-left:auto}
+.dx-panel{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(94vw,720px);text-align:center}
+#tape-now{font-family:"Caveat",cursive;font-size:28px;line-height:1.1;color:#f3e9d2;min-height:31px}
+#tape-voices{display:flex;gap:6px;padding:5px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+#tape-voices span{font-family:"Special Elite",monospace;font-size:12px;color:#9a9c9f;padding:0 8px 0 10px;align-self:center}
+#tape-voices button{font:13px system-ui;color:#d8d9da;background:none;padding:8px 14px;border-radius:18px;min-height:36px}
+#tape-voices button[aria-pressed="true"]{background:#c5eb65;color:#141a08;font-weight:600}
+#tape-voices button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.1)}
+.dx-help{font:12px ui-monospace,Menlo,monospace;color:#8b8d90}
+.dx-help b{color:#c3c4c4;font-weight:600}
+body:has(.scene.browsing) .dx-panel{visibility:hidden}
+@media (max-height:760px){main{padding-bottom:120px!important}}
+</style>
+<header class="dx-top">
+  <span class="dx-word">Diarium</span><span class="dx-sub">Page 2 · the tape recorder</span>
+  <a class="dx-link first" href="../shelf/index.html">← Bookshelf</a><a class="dx-link" href="../index.html">Italy diary</a>
+</header>
+<div class="dx-panel">
+  <p id="tape-now" aria-live="polite"></p>
+  <div id="tape-voices" role="group" aria-label="Voice for the diary summaries">
+    <span>voice</span>
+    <button data-voice="story" aria-pressed="true">Storyteller</button>
+    <button data-voice="radio" aria-pressed="false">Night radio</button>
+    <button data-voice="mika" aria-pressed="false">Mika's voice note</button>
+  </div>
+  <p class="dx-help"><b>▶Ⅱ</b> play the diary · <b>REC</b> record your own · <b>◀◀ ▶▶</b> wind · lid: change cassette · voices by ElevenLabs</p>
+</div>
