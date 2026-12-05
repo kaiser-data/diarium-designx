@@ -8,15 +8,62 @@ document.querySelectorAll("#assets img").forEach((i) => (IMG[i.dataset.k] = i));
 const SND = JSON.parse($("#snd-data").textContent);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- the week (persona Mika, fictional; photos Wikimedia Commons) ---------- */
+/* ---------- the week (persona Mika, fictional; places: Wikimedia Commons photos; people: generated) ----------
+   Coordinates: x and w in % of page width, y in % of page height. ~word~ is crossed out in the handwriting. */
 const DAYS = [
-  { d: "Mon, Jun 8", k: "CITY · MILAN", ph: "milan", cap: "Milan", t: "Ten minutes between trains. Coffee standing up at the bar, and that glass roof in the Galleria. Milan, you were quick.", hl: "Coffee standing up, glass roof above.", stk: ["ticket", 30, 64, -8], stamp: ["stampMilano", 50, 34, 38, -7] },
-  { d: "Tue, Jun 9", k: "LAKE · LAKE COMO", ph: "como", cap: "Lake Como", t: "Ferry from Varenna to Bellagio. The water is so green it looks fake.", hl: "Water so green it looks fake." },
-  { d: "Wed, Jun 10", k: "HIKING · DOLOMITES", ph: "dolo", cap: "Tre Cime", t: "We started at six, before the buses. Fog sat in the valley and the three peaks came out of it one by one, like someone switching on lights. I didn't talk for two hours. At the rifugio a man gave me half his apple strudel because I looked like I needed it. I did.", hl: "I have never felt so light." },
-  { d: "Thu, Jun 11", k: "HIKING · RIFUGIO AURONZO", ph: "rifugio", cap: "Rifugio", t: "Rifugio soup, a wool blanket, nine hours of sleep.", hl: "Nine hours of sleep." },
-  { d: "Fri, Jun 12", k: "SEA · VERNAZZA", ph: "vernazza", cap: "Vernazza", t: "First swim off the rocks. Cold, then perfect. Focaccia with salt on my fingers.", hl: "First swim off the rocks.", stk: ["firsttime", 26, 62, -12] },
-  { d: "Sat, Jun 13", k: "SEA · MANAROLA", ph: "manarola", cap: "Manarola", t: "Cliff path. Sunset. Quiet.", hl: "Sunset. Quiet.", stk: ["moon", 20, 66, -8] },
-  { d: "Sun, Jun 14", k: "TRAIN · HOME", ph: "train", cap: "Train home", t: "Seven hours to Berlin. Finally time to write it all down.", hl: "Time to write it all down.", stk: ["tape", 30, 64, 6], stamp: ["stampBerlin", 40, 40, 34, 9] },
+  { d: "Mon, Jun 8", place: "Milano Centrale → Varenna", ph: ["milan", "Milano", 10, 23, 54, -3],
+    L: [{ p: "img", k: "photobooth", x: 67, y: 15, w: 24, rot: 5, tape: [0.5, 0, 0] },
+        { p: "ticket", x: 7, y: 71, w: 58, rot: -5, col: "#2f5d8a", title: "TRENO REGIONALE", lines: ["Milano C.le  →  Varenna-Esino", "08 GIU 2026   14:25   2a cl."], num: "Carr. 7  Posto 42" },
+        { p: "note", s: "10 min in Milano!!", x: 66, y: 66, size: 4.6, rot: -8, c: "red" },
+        { p: "arrow", x1: 74, y1: 64, x2: 62, y2: 50, bend: 6, c: "red" }],
+    t: "Ten minutes between trains. Coffee standing up at the bar (1,20 €!!) and that glass roof in the Galleria. Jo made us do the photo booth.",
+    R: [{ p: "img", k: "stampMilano", x: 34, y: 42, w: 50, rot: -7, stamp: true }],
+    hl: "Coffee standing up, glass roof above." },
+  { d: "Tue, Jun 9", place: "Varenna → Bellagio", ph: ["como", "Lake Como", 8, 23, 50, -2],
+    L: [{ p: "photo", k: "selfie-como", x: 55, y: 44, w: 37, rot: 6, frame: "print", tape: [0.5, 0, 6] },
+        { p: "ticket", x: 8, y: 75, w: 46, rot: 4, col: "#2e6b5a", title: "BATTELLO", lines: ["Varenna  →  Bellagio", "corsa semplice   € 4,60"], num: "N° 0418" },
+        { p: "note", s: "me + Jo", x: 62, y: 73, size: 5, rot: -6 }, { p: "heart", x: 83, y: 73, s: 3.4, c: "red" }],
+    t: "Ferry with Jo from Varenna to Bellagio. The water is so green it looks ~fake~ edited. At night: jazz right on the lake, we danced barefoot on the stones.",
+    R: [{ p: "ticket", x: 28, y: 43, w: 62, rot: -6, col: "#7a2e3a", title: "JAZZ SUL LAGO", lines: ["Bellagio · Lungolago", "mar 9 giugno   ore 21:00", "posto libero   € 15"], num: "N° 0093" },
+        { p: "note", s: "we danced!!", x: 9, y: 63, size: 5.4, rot: -5, c: "red" }, { p: "heart", x: 50, y: 62, s: 3, c: "red" }, { p: "heart", x: 56, y: 60, s: 2.2, c: "red" }],
+    hl: "Water so green it looks fake." },
+  { d: "Wed, Jun 10", place: "Tre Cime di Lavaredo", ph: ["dolo", "Tre Cime", 9, 23, 56, -2],
+    L: [{ p: "img", k: "edelweiss", x: 62, y: 56, w: 30, rot: 14, tape: [0.55, 0.62, -30] },
+        { p: "note", s: "found it on the way down (shh)", x: 30, y: 82, size: 4.2, rot: -4 },
+        { p: "arrow", x1: 64, y1: 80, x2: 72, y2: 72, bend: -4 }],
+    t: "We started at six, before the buses. Fog sat in the valley and the three peaks came out of it one by one, like someone switching on lights. I didn't talk for two hours. At the rifugio a man gave me half his apple strudel because I looked like I needed it. I did.",
+    R: [{ p: "star", x: 84, y: 64, s: 3.2 }, { p: "star", x: 90, y: 69, s: 2 }],
+    hl: "I have never felt so light." },
+  { d: "Thu, Jun 11", place: "Rifugio Auronzo, 2320 m", ph: ["rifugio", "Rifugio", 7, 23, 46, -4],
+    L: [{ p: "photo", k: "group-rifugio", x: 44, y: 41, w: 49, rot: 5, frame: "print", tape: [0.5, 0, -4] },
+        { p: "note", s: "the strudel crew", x: 48, y: 78, size: 5, rot: -3 }, { p: "sun", x: 18, y: 78, s: 5 }],
+    t: "Rifugio soup, a wool blanket, nine hours of sleep. A boy at the next table had a stack of cards and we traded.",
+    R: [{ p: "img", k: "card", x: 54, y: 32, w: 33, rot: 8, tape: [0.5, 0, 4], card: "Dolomì" },
+        { p: "note", s: "my last chocolate", x: 7, y: 44, size: 4.8, rot: -4 }, { p: "note", s: "for him. worth it.", x: 9, y: 49, size: 4.8, rot: -4 },
+        { p: "arrow", x1: 34, y1: 53, x2: 52, y2: 52, bend: 5 }],
+    hl: "Nine hours of sleep." },
+  { d: "Fri, Jun 12", place: "Vernazza", ph: ["vernazza", "Vernazza", 9, 23, 50, -2],
+    L: [{ p: "photo", k: "selfie-vernazza", x: 55, y: 48, w: 37, rot: 7, frame: "print", tape: [0.5, 0, 8] },
+        { p: "img", k: "firsttime", x: 8, y: 74, w: 26, rot: -12 },
+        { p: "note", s: "salt hair, no regrets", x: 40, y: 85, size: 4.4, rot: -3 }],
+    t: "First swim off the rocks. ~Cold~ Freezing, then perfect. Focaccia with salt on my fingers and a spritz in the sun.",
+    R: [{ p: "photo", k: "focaccia", x: 40, y: 31, w: 48, rot: -4, frame: "print", tape: [0.15, 0, -40] },
+        { p: "note", s: "best focaccia", x: 7, y: 58, size: 5, rot: -6, c: "red" }, { p: "note", s: "of my life", x: 10, y: 62.5, size: 5, rot: -6, c: "red" },
+        { p: "arrow", x1: 30, y1: 57, x2: 42, y2: 50, bend: -5, c: "red" }],
+    hl: "First swim off the rocks." },
+  { d: "Sat, Jun 13", place: "Manarola", ph: ["manarola", "Manarola", 10, 23, 54, 2],
+    L: [{ p: "img", k: "moon", x: 68, y: 63, w: 20, rot: -8 },
+        { p: "ticket", x: 7, y: 73, w: 56, rot: -4, col: "#3a3060", title: "CINEMA SOTTO LE STELLE", lines: ["Manarola · Piazza della Chiesa", "sab 13 giugno   ore 21:30"], num: "Fila C  7" }],
+    t: "Cliff path. Sunset. Quiet. Open-air cinema after, I fell asleep at the end. Jo says I snored.",
+    R: [{ p: "sun", x: 74, y: 40, s: 6 }, { p: "note", s: "sunset 21:04", x: 60, y: 50, size: 4.6, rot: -4 }],
+    hl: "Sunset. Quiet." },
+  { d: "Sun, Jun 14", place: "La Spezia → Berlin", ph: ["train", "Train home", 9, 23, 50, -2],
+    L: [{ p: "photo", k: "train-selfie", x: 52, y: 47, w: 40, rot: 6, frame: "print", tape: [0.5, 0, 4] },
+        { p: "note", s: "already miss it", x: 12, y: 80, size: 5, rot: -3 }],
+    t: "Seven hours to Berlin. Finally time to write it all down.",
+    R: [{ p: "img", k: "stampBerlin", x: 50, y: 24, w: 38, rot: 9, stamp: true },
+        { p: "ticket", x: 12, y: 52, w: 64, rot: 5, col: "#8a4a22", title: "TRENO", lines: ["La Spezia C.le  →  Berlin Hbf", "14 GIU 2026   07:12   7 h 40 min"], num: "Carr. 3  Posto 61" }],
+    hl: "Time to write it all down." },
 ];
 const PAGES = 2 + DAYS.length * 2 + 2; // 18: page 0 is pasted on the front cover, page 17 on the back board
 const N = PAGES / 2 - 1; // 8 loose sheets; sheet k carries page 2k+1 (front) and 2k+2 (back)
@@ -108,83 +155,170 @@ function drawPaper(g, n, rnd) {
 }
 function ink(g) { g.globalCompositeOperation = "multiply"; }
 function normal(g) { g.globalCompositeOperation = "source-over"; }
-function photo(g, img, cap) {
-  const w = 62 * cw, pad = 1.8 * cw, iw = w - 2 * pad, h = pad + iw + 7 * cw;
-  g.save(); g.translate(12 * cw + w / 2, 27 * ch + h / 2); g.rotate(-2.2 * Math.PI / 180);
-  g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 2.2 * cw; g.shadowOffsetY = cw;
-  g.fillStyle = "#f7f2e6"; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = "transparent";
-  const s = Math.min(img.naturalWidth, img.naturalHeight);
-  g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, -w / 2 + pad, -h / 2 + pad, iw, iw);
-  g.fillStyle = PEN; g.font = `400 ${4.4 * cw}px Caveat`; g.textAlign = "center"; g.textBaseline = "alphabetic";
-  g.fillText(cap, 0, h / 2 - 2.0 * cw);
-  g.rotate(-4 * Math.PI / 180); g.fillStyle = "rgba(236,222,170,.72)"; g.fillRect(-9 * cw, -h / 2 - 2.4 * cw, 18 * cw, 5 * cw); // tape
+const INK = { blue: "#25335c", red: "#a3352c", brown: "#3b2a1c" };
+const R2 = Math.PI / 180;
+// handwriting: Caveat, each word slightly off the line, each line slightly tilted; ~word~ gets crossed out
+function hand(g, text, x, y, size, { c = "blue", weight = 500, maxW = 82, lh = 1.28, rot = 0, rnd = Math.random, align = "left" } = {}) {
+  g.save(); ink(g); g.font = `${weight} ${size * cw}px Caveat`; g.fillStyle = INK[c] || c; g.strokeStyle = g.fillStyle; g.textBaseline = "alphabetic";
+  const words = text.split(" "), lines = [[]]; let wsum = 0; const sp = g.measureText(" ").width;
+  for (const w of words) { const ww = g.measureText(w.replace(/~/g, "")).width; if (wsum + ww > maxW * cw && lines[lines.length - 1].length) { lines.push([]); wsum = 0; } lines[lines.length - 1].push(w); wsum += ww + sp; }
+  lines.forEach((ln, i) => {
+    const lw = ln.reduce((a, w) => a + g.measureText(w.replace(/~/g, "")).width + sp, -sp);
+    g.save(); g.translate(x * cw - (align === "center" ? lw / 2 : 0), y * ch + i * size * lh * cw); g.rotate((rot + (rnd() - 0.5) * 1.2) * R2);
+    let cx = (rnd() - 0.5) * 0.6 * cw;
+    for (const w of ln) {
+      const clean = w.replace(/~/g, ""), ww = g.measureText(clean).width, dy = (rnd() - 0.5) * 0.35 * cw;
+      g.globalAlpha = 0.86 + rnd() * 0.14; g.fillText(clean, cx, dy);
+      if (w.startsWith("~")) { g.lineWidth = 0.32 * cw; g.beginPath(); g.moveTo(cx - 2, dy - size * 0.3 * cw); g.lineTo(cx + ww + 2, dy - size * 0.24 * cw); g.stroke(); }
+      cx += ww + sp * (0.85 + rnd() * 0.4);
+    }
+    g.restore();
+  });
+  g.restore(); return lines.length;
+}
+// clear tape (the tesa look): glossy, see-through, zigzag torn ends
+function tesa(g, cx, cy, len, rot, rnd) {
+  const L = len * cw, Wt = 4.6 * cw;
+  g.save(); g.translate(cx, cy); g.rotate(rot * R2); g.beginPath();
+  const zz = (x0, dir) => { for (let i = 0; i <= 6; i++) g.lineTo(x0 + dir * (i % 2 ? 0.7 * cw : 0), -Wt / 2 + (Wt * i) / 6); };
+  g.moveTo(-L / 2, -Wt / 2); g.lineTo(L / 2, -Wt / 2); zz(L / 2, 1); g.lineTo(-L / 2, Wt / 2);
+  for (let i = 6; i >= 0; i--) g.lineTo(-L / 2 - (i % 2 ? 0.7 * cw : 0), -Wt / 2 + (Wt * i) / 6);
+  g.closePath(); g.fillStyle = `rgba(250,247,232,${0.46 + rnd() * 0.1})`; g.fill();
+  g.strokeStyle = "rgba(110,100,80,.32)"; g.lineWidth = 1; g.stroke();
+  g.fillStyle = "rgba(255,255,255,.42)"; g.fillRect(-L / 2, -Wt * 0.22, L, Wt * 0.16);
   g.restore();
 }
-function sticker(g, [k, wq, lq, rot]) {
-  const img = IMG[k], w = wq * cw, h = w * img.naturalHeight / img.naturalWidth;
-  g.save(); g.translate(lq * cw + w / 2, 72 * ch + h / 2); g.rotate(rot * Math.PI / 180);
-  g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 0.6 * cw; g.shadowOffsetY = 0.6 * cw;
-  g.drawImage(img, -w / 2, -h / 2, w, h); g.restore();
+function shadowed(g, blur = 1.6, dy = 0.7) { g.shadowColor = "rgba(0,0,0,.32)"; g.shadowBlur = blur * cw; g.shadowOffsetY = dy * cw; }
+// a printed photo: polaroid (caption space) or a plain print with a thin white border
+function photo(g, k, x, y, w, rot, { frame = "polaroid", cap = "", tape = null } = {}, rnd) {
+  const img = IMG[k], W = w * cw, pad = (frame === "polaroid" ? 1.8 : 1.3) * cw, iw = W - 2 * pad, H = pad + iw + (frame === "polaroid" ? 7 * cw : pad);
+  g.save(); g.translate(x * cw + W / 2, y * ch + H / 2); g.rotate(rot * R2);
+  shadowed(g); g.fillStyle = frame === "polaroid" ? "#f7f2e6" : "#fbf8f0"; g.fillRect(-W / 2, -H / 2, W, H); g.shadowColor = "transparent";
+  const s = Math.min(img.naturalWidth, img.naturalHeight);
+  g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, -W / 2 + pad, -H / 2 + pad, iw, iw);
+  g.restore();
+  // caption drawn in page space so it sits under the photo
+  return { cx: x * cw + W / 2, cy: y * ch + H / 2, W, H };
 }
-function stamp(g, [k, wq, lq, tq, rot]) { // a passport stamp pressed into the paper: ink multiplies, a little uneven
-  const img = IMG[k], w = wq * cw, h = w * img.naturalHeight / img.naturalWidth;
-  g.save(); g.translate(lq * cw + w / 2, tq * ch + h / 2); g.rotate(rot * Math.PI / 180);
-  g.globalCompositeOperation = "multiply"; g.globalAlpha = 0.72; g.drawImage(img, -w / 2, -h / 2, w, h);
-  g.globalAlpha = 0.18; g.drawImage(img, -w / 2 + 2, -h / 2 + 1.5, w, h); g.restore();
+function capUnder(g, box, rot, text, rnd) {
+  g.save(); g.translate(box.cx, box.cy); g.rotate(rot * R2); g.translate(-box.cx, -box.cy);
+  hand(g, text, box.cx / cw, (box.cy + box.H / 2 - 2.1 * cw) / ch, 4.6, { rnd, align: "center", maxW: 60, c: "brown" }); g.restore();
 }
-function centred(g, lines, font, lh, top, color) {
-  g.font = font; g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "top";
-  lines.forEach((l, i) => g.fillText(l, CW / 2, top + i * lh));
+function tapeOn(g, box, rot, [fx, fy, trot], rnd) { // tape across the top edge (fy 0) or anywhere on the item
+  const c = Math.cos(rot * R2), s = Math.sin(rot * R2), lx = (fx - 0.5) * box.W, ly = (fy - 0.5) * box.H;
+  tesa(g, box.cx + lx * c - ly * s, box.cy + lx * s + ly * c, 16, rot + trot, rnd);
+}
+function cutout(g, it, rnd) { // stickers, stamps, the pressed flower, the trading card, the photo booth strip
+  const img = IMG[it.k], W = it.w * cw, H = W * img.naturalHeight / img.naturalWidth;
+  g.save(); g.translate(it.x * cw + W / 2, it.y * ch + H / 2); g.rotate(it.rot * R2);
+  if (it.stamp) { ink(g); g.globalAlpha = 0.72; g.drawImage(img, -W / 2, -H / 2, W, H); g.globalAlpha = 0.18; g.drawImage(img, -W / 2 + 2, -H / 2 + 1.5, W, H); }
+  else { shadowed(g, 0.9, 0.5); g.drawImage(img, -W / 2, -H / 2, W, H); }
+  g.shadowColor = "transparent";
+  if (it.card) { g.globalAlpha = 1; g.font = `600 ${W * 0.075}px Fraunces`; g.fillStyle = "#2b3a2a"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(it.card, 0, H * 0.372); }
+  g.restore();
+  return { cx: it.x * cw + W / 2, cy: it.y * ch + H / 2, W, H };
+}
+// a printed ticket: coloured band, dot-matrix text, a perforated stub with notches
+function ticket(g, it, rnd) {
+  const W = it.w * cw, H = W * 0.4, c = document.createElement("canvas"); c.width = Math.ceil(W); c.height = Math.ceil(H);
+  const t = c.getContext("2d"), stub = W * 0.76, band = H * 0.27;
+  t.fillStyle = "#f3ead3"; t.fillRect(0, 0, W, H);
+  t.fillStyle = it.col; t.fillRect(0, 0, W, band); t.globalAlpha = 0.9;
+  t.fillStyle = "#fbf6e9"; t.font = `400 ${band * 0.56}px "Special Elite"`; t.textBaseline = "middle"; t.fillText(it.title, W * 0.05, band * 0.55);
+  t.globalAlpha = 0.88; t.fillStyle = "#2a2622"; t.font = `400 ${H * 0.115}px "Special Elite"`;
+  it.lines.forEach((l, i) => t.fillText(l, W * 0.05, band + H * (0.17 + i * 0.15)));
+  t.save(); t.translate(stub + (W - stub) / 2, H * 0.6); t.rotate(-Math.PI / 2); t.textAlign = "center"; t.font = `400 ${H * 0.1}px "Special Elite"`; t.fillText(it.num, 0, 0); t.restore();
+  t.globalAlpha = 0.75; for (let i = 0; i < 26; i++) { const bw = (rnd() < 0.5 ? 1 : 2.4) * W / 520; t.fillRect(W * 0.05 + i * W * 0.0105, H * 0.82, bw, H * 0.11); } // barcode
+  t.globalAlpha = 1; t.setLineDash([H * 0.035, H * 0.035]); t.strokeStyle = "rgba(60,50,40,.55)"; t.lineWidth = 1.4; t.beginPath(); t.moveTo(stub, 0); t.lineTo(stub, H); t.stroke();
+  t.globalCompositeOperation = "destination-out"; for (const yy of [0, H]) { t.beginPath(); t.arc(stub, yy, H * 0.07, 0, 7); t.fill(); }
+  t.globalCompositeOperation = "multiply"; const fade = t.createLinearGradient(0, 0, W, H); fade.addColorStop(0, "rgba(255,250,235,0)"); fade.addColorStop(1, "rgba(190,160,110,.25)"); t.fillStyle = fade; t.fillRect(0, 0, W, H);
+  g.save(); g.translate(it.x * cw + W / 2, it.y * ch + H / 2); g.rotate(it.rot * R2); shadowed(g, 1.1, 0.5); g.drawImage(c, -W / 2, -H / 2); g.restore();
+}
+function doodle(g, it, rnd) {
+  const x = it.x * cw, y = it.y * ch, s = it.s * cw;
+  g.save(); ink(g); g.strokeStyle = g.fillStyle = INK[it.c || "blue"]; g.lineWidth = 0.42 * cw; g.lineCap = g.lineJoin = "round"; g.globalAlpha = 0.85; g.beginPath();
+  if (it.p === "heart") { g.moveTo(x, y + s * 0.35); g.bezierCurveTo(x - s, y - s * 0.3, x - s * 0.35, y - s, x, y - s * 0.35); g.bezierCurveTo(x + s * 0.35, y - s, x + s, y - s * 0.3, x, y + s * 0.35); }
+  else if (it.p === "star") { for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? s * 0.42 : s; g.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } }
+  else if (it.p === "sun") { g.arc(x, y, s * 0.4, 0, 7); for (let i = 0; i < 9; i++) { const a = (i * 2 * Math.PI) / 9 + rnd() * 0.2; g.moveTo(x + Math.cos(a) * s * 0.58, y + Math.sin(a) * s * 0.58); g.lineTo(x + Math.cos(a) * s * (0.85 + rnd() * 0.15), y + Math.sin(a) * s * (0.85 + rnd() * 0.15)); } }
+  else if (it.p === "arrow") {
+    const x1 = it.x1 * cw, y1 = it.y1 * ch, x2 = it.x2 * cw, y2 = it.y2 * ch, mx = (x1 + x2) / 2 + it.bend * cw, my = (y1 + y2) / 2 - it.bend * cw * 0.5;
+    g.strokeStyle = INK[it.c || "blue"]; g.moveTo(x1, y1); g.quadraticCurveTo(mx, my, x2, y2);
+    const a = Math.atan2(y2 - my, x2 - mx), hl = 2.2 * cw; g.moveTo(x2, y2); g.lineTo(x2 - hl * Math.cos(a - 0.45), y2 - hl * Math.sin(a - 0.45)); g.moveTo(x2, y2); g.lineTo(x2 - hl * Math.cos(a + 0.45), y2 - hl * Math.sin(a + 0.45));
+  }
+  g.stroke(); g.restore();
+}
+function items(g, list, rnd) {
+  for (const it of list) {
+    if (it.p === "photo") { normal(g); const b = photo(g, it.k, it.x, it.y, it.w, it.rot, it, rnd); if (it.tape) tapeOn(g, b, it.rot, it.tape, rnd); }
+    else if (it.p === "img") { normal(g); const b = cutout(g, it, rnd); normal(g); if (it.tape) tapeOn(g, b, it.rot, it.tape, rnd); }
+    else if (it.p === "ticket") { normal(g); ticket(g, it, rnd); }
+    else if (it.p === "note") hand(g, it.s, it.x, it.y, it.size, { c: it.c || "blue", rot: it.rot, rnd, maxW: 90 });
+    else doodle(g, it, rnd);
+  }
+}
+function marker(g, text, rnd) { // the line of the day, rewritten bigger and highlighted
+  const hf = 7.6, lh = 1.12; g.save(); g.font = `700 ${hf * cw}px Caveat`;
+  const lines = wrapLines(g, text, 80 * cw), bottom = CH - 12 * ch;
+  lines.forEach((l, i) => {
+    const top = bottom - (lines.length - i) * hf * lh * cw, w = g.measureText(l).width + 3 * cw, x = 8 * cw, hlh = hf * lh * cw;
+    ink(g); g.fillStyle = "rgba(241,214,103,.85)"; g.beginPath();
+    g.moveTo(x + 0.6 * cw, top + hlh * 0.26); g.lineTo(x + w, top + hlh * 0.2); g.lineTo(x + w - 0.8 * cw, top + hlh * 0.96); g.lineTo(x, top + hlh * 0.98); g.closePath(); g.fill();
+  });
+  g.restore();
+  lines.forEach((l, i) => hand(g, l, 9.5, (bottom - (lines.length - i) * hf * lh * cw + hf * lh * cw * 0.8) / ch, hf, { weight: 700, c: "brown", rnd, maxW: 95 }));
 }
 function drawPage(n) {
   const c = document.createElement("canvas"); c.width = CW; c.height = CH;
   const g = c.getContext("2d"), rnd = rng(n * 977 + 13);
   drawPaper(g, n, rnd);
   if (n === 0) {
-    ink(g); centred(g, ["This diary belongs to"], `400 ${2.8 * cw}px "Special Elite"`, 0, 34 * ch, PEN_SOFT);
-    centred(g, ["Mika"], `400 ${7 * cw}px Caveat`, 0, 34 * ch + 4.6 * cw, PEN);
+    hand(g, "This diary belongs to", 50, 30, 4.6, { align: "center", rnd });
+    hand(g, "Mika", 50, 40, 13, { weight: 700, align: "center", rnd, c: "brown" });
+    doodle(g, { p: "heart", x: 72, y: 36, s: 3, c: "red" }, rnd);
+    hand(g, "if found, please return.", 50, 52, 4.4, { align: "center", rnd });
+    hand(g, "reward: one gelato", 50, 56, 4.4, { align: "center", rnd, c: "red" });
   } else if (n === 1) {
-    ink(g); centred(g, ["Week 24"], `500 ${11 * cw}px Fraunces`, 0, 30 * ch, PEN);
-    centred(g, ["Italy by train · Jun 8–14, 2026"], `400 ${3.2 * cw}px "Special Elite"`, 0, 30 * ch + 14 * cw, PEN_SOFT);
+    hand(g, "Week 24", 50, 17, 15, { weight: 700, align: "center", rnd, c: "brown" });
+    hand(g, "Italy by train · Jun 8–14", 50, 24, 5.4, { align: "center", rnd });
+    // the route, drawn by hand
+    const P = [[22, 38, "Milano"], [42, 33, "Lake Como"], [74, 41, "Dolomites"], [56, 56, "Cinque Terre"], [30, 68, "…and home to Berlin"]];
+    g.save(); ink(g); g.strokeStyle = INK.blue; g.lineWidth = 0.4 * cw; g.setLineDash([1.6 * cw, 1.2 * cw]); g.lineCap = "round"; g.beginPath();
+    P.forEach(([x, y], i) => { if (!i) g.moveTo(x * cw, y * ch); else { const [px, py] = P[i - 1]; g.quadraticCurveTo(((px + x) / 2 + 6) * cw, ((py + y) / 2 - 4) * ch, x * cw, y * ch); } });
+    g.stroke(); g.setLineDash([]); g.fillStyle = INK.red; P.forEach(([x, y]) => { g.beginPath(); g.arc(x * cw, y * ch, 1.1 * cw, 0, 7); g.fill(); }); g.restore();
+    P.forEach(([x, y, t], i) => hand(g, t, x + (i === 2 ? -10 : 3), y - 1.6, 4.4, { rnd, rot: -3, maxW: 60 }));
+    doodle(g, { p: "sun", x: 80, y: 62, s: 5 }, rnd);
   } else if (n < 2 + DAYS.length * 2) {
     const d = DAYS[(n - 2) >> 1];
     if (n % 2 === 0) {
-      ink(g);
-      g.save(); g.translate(9 * cw, 7 * ch); g.rotate(-2.5 * Math.PI / 180);
-      g.font = `600 ${10 * cw}px Caveat`; g.fillStyle = PEN; g.textBaseline = "top"; g.fillText(d.d, 0, 0);
-      const tw = g.measureText(d.d).width; g.rotate(0.8 * Math.PI / 180); g.globalAlpha = 0.7; g.fillRect(0, 10.6 * cw, tw * 0.96, 0.45 * cw); g.restore();
-      g.font = `400 ${2.7 * cw}px "Special Elite"`; g.fillStyle = PEN_SOFT; g.textBaseline = "top"; g.fillText(d.k, 9.5 * cw, 19 * ch);
-      normal(g); photo(g, IMG[d.ph], d.cap);
-      if (d.stk) sticker(g, d.stk);
+      hand(g, d.d, 9, 11, 10, { weight: 700, c: "brown", rot: -2.5, rnd });
+      g.save(); ink(g); g.strokeStyle = INK.brown; g.globalAlpha = 0.7; g.lineWidth = 0.45 * cw; g.lineCap = "round"; g.beginPath(); g.moveTo(9 * cw, 13 * ch); g.quadraticCurveTo(30 * cw, 12 * ch, 52 * cw, 12.4 * ch); g.stroke(); g.restore();
+      hand(g, d.place, 10, 18.5, 4.4, { rnd, rot: -1 });
+      const [k, cap, x, y, w, rot] = d.ph; normal(g);
+      const b = photo(g, k, x, y, w, rot, { frame: "polaroid" }, rnd); capUnder(g, b, rot, cap, rnd);
+      tapeOn(g, b, rot, [0.08, 0.02, -38], rnd); tapeOn(g, b, rot, [0.92, 0.98, -38], rnd);
+      items(g, d.L, rnd);
     } else {
-      ink(g);
-      const fs = 3.6 * cw, lh = fs * 1.62; g.font = `400 ${fs}px "Special Elite"`; g.fillStyle = PEN; g.textBaseline = "top"; g.textAlign = "left";
-      wrapLines(g, d.t, 82 * cw).forEach((l, i) => g.fillText(l, 9 * cw, 9 * ch + (lh - fs) / 2 + i * lh));
-      if (d.stamp) stamp(g, d.stamp);
-      const hf = 7.4 * cw, hlh = hf * 1.1; g.font = `700 ${hf}px Caveat`;
-      const lines = wrapLines(g, d.hl, 81 * cw), bottom = CH - 13 * ch;
-      lines.forEach((l, i) => {
-        const top = bottom - (lines.length - i) * hlh, w = g.measureText(l).width + 3 * cw, x = 8 * cw;
-        g.fillStyle = "rgba(241,214,103,.85)"; g.beginPath(); // a marker stroke, not a box
-        g.moveTo(x + 0.6 * cw, top + hlh * 0.24); g.lineTo(x + w, top + hlh * 0.2); g.lineTo(x + w - 0.8 * cw, top + hlh * 0.96); g.lineTo(x, top + hlh * 0.98); g.closePath(); g.fill();
-        g.fillStyle = PEN; g.textBaseline = "alphabetic"; g.fillText(l, x + 1.5 * cw, top + hlh * 0.8);
-      });
+      hand(g, d.t, 9, 10, 5.4, { rnd, maxW: 82 });
+      items(g, d.R, rnd);
+      marker(g, d.hl, rnd);
     }
   } else if (n === 2 + DAYS.length * 2) {
-    ink(g); centred(g, ["Sunday evening"], `400 ${2.8 * cw}px "Special Elite"`, 0, 34 * ch, PEN_SOFT);
-    g.font = `400 ${7 * cw}px Caveat`;
-    centred(g, wrapLines(g, "Back home. Not bad for a week with almost no time.", 76 * cw), `400 ${7 * cw}px Caveat`, 8.4 * cw, 34 * ch + 4.6 * cw, PEN);
+    hand(g, "Sunday evening", 50, 16, 4.6, { align: "center", rnd });
+    hand(g, "Back home.", 50, 25, 9, { weight: 700, align: "center", rnd, c: "brown" });
+    hand(g, "Not bad for a week with almost no time.", 50, 31, 5, { align: "center", rnd, maxW: 76 });
+    hand(g, "best bits:", 14, 46, 5.4, { rnd, c: "red", weight: 700 });
+    ["1. the strudel man", "2. first swim off the rocks", "3. dancing at jazz night", "4. Dolomì (the card)", "5. ~sleep~ nine hours of sleep"].forEach((t, i) => hand(g, t, 16, 53 + i * 5.6, 5, { rnd }));
+    doodle(g, { p: "heart", x: 76, y: 76, s: 4, c: "red" }, rnd);
   } else {
-    ink(g); const f = `400 ${3.2 * cw}px "Special Elite"`;
-    centred(g, ["Tomorrow is a new page."], f, 0, 58 * ch, PEN);
-    centred(g, ["Write today →"], f, 0, 58 * ch + 10 * cw, PEN);
-    g.font = f; const w = g.measureText("Write today →").width; g.fillRect(CW / 2 - w / 2, 58 * ch + 14 * cw, w, 0.3 * cw);
+    hand(g, "Tomorrow is a new page.", 50, 54, 6, { align: "center", rnd });
+    hand(g, "Write today →", 50, 62, 6.4, { align: "center", rnd, weight: 700, c: "red" });
+    g.save(); ink(g); g.strokeStyle = INK.red; g.lineWidth = 0.4 * cw; g.beginPath(); g.moveTo(32 * cw, 63.4 * ch); g.quadraticCurveTo(50 * cw, 62.6 * ch, 68 * cw, 63.6 * ch); g.stroke(); g.restore();
   }
-  ink(g); g.font = `400 ${4 * cw}px Caveat`; g.fillStyle = PEN_SOFT; g.textBaseline = "alphabetic";
-  g.textAlign = n % 2 === 0 ? "left" : "right"; g.fillText(String(n + 1), n % 2 === 0 ? 9 * cw : CW - 9 * cw, CH - 4.5 * ch);
+  hand(g, String(n + 1), n % 2 === 0 ? 9 : 88, 95.5, 4.2, { rnd, c: "brown", maxW: 10 });
   normal(g);
   return c;
 }
+
 const PTEX = new Map();
 const BLANK = (() => { const c = document.createElement("canvas"); c.width = c.height = 4; const g = c.getContext("2d"); g.fillStyle = "#efe3c8"; g.fillRect(0, 0, 4, 4); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 function pageTex(n) {
@@ -592,7 +726,7 @@ function frame(now) {
 window.__book = { get state() { return state; }, get spread() { return leftCount; }, get turns() { return turns.length; }, get frames() { return frames; }, openBook, closeBook, turnNext, turnPrev, renderer };
 (async () => {
   await Promise.all([...document.querySelectorAll("#assets img")].map((i) => i.decode().catch(() => {})));
-  await Promise.all(['600 40px Caveat', '700 40px Caveat', '400 40px Caveat', '400 40px "Special Elite"', '500 40px Fraunces'].map((f) => document.fonts.load(f)));
+  await Promise.all(['500 40px Caveat', '600 40px Caveat', '700 40px Caveat', '400 40px Caveat', '600 40px Fraunces', '400 40px "Special Elite"', '500 40px Fraunces'].map((f) => document.fonts.load(f)));
   resize();
   rightTop.pages(1, null); leftTop.pages(null, 0); setPhi(0); updateUI();
   renderer.compile(scene, camera);
