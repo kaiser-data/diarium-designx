@@ -16,22 +16,27 @@
 #tape-voices button{font:13px system-ui;color:#d8d9da;background:none;padding:8px 14px;border-radius:18px;min-height:36px}
 #tape-voices button[aria-pressed="true"]{background:#c5eb65;color:#141a08;font-weight:600}
 #tape-voices button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.1)}
+.icons{margin-left:auto;display:flex;gap:10px}
+.icon-link{display:block;width:46px;height:46px;border-radius:50%;background:rgba(20,12,6,.45) center/32px no-repeat;transition:background-color .2s,transform .2s}
+.icon-link:hover{background-color:rgba(20,12,6,.75);transform:translateY(-1px)}
+.icon-link.book{background-image:url({{IMG:icon-book.png}})}
+.icon-link.mic{background-image:url({{IMG:icon-mic.png}})}
+.dx-top .icon-link{background-color:rgba(255,255,255,.09)}
+.dx-top .icon-link:hover{background-color:rgba(255,255,255,.17)}
 .dx-help{font:12px ui-monospace,Menlo,monospace;color:#8b8d90}
 .dx-help b{color:#c3c4c4;font-weight:600}
 body:has(.scene.browsing) .dx-panel{visibility:hidden}
 @media (max-height:760px){main{padding-bottom:120px!important}}
 </style>
 <header class="dx-top">
-  <span class="dx-word">Diarium</span><span class="dx-sub">Page 2 · the tape recorder</span>
-  <a class="dx-link first" href="../shelf/index.html">← Bookshelf</a><a class="dx-link" href="../index.html">Italy diary</a>
+  <span class="dx-word">Diarium</span>
+  <nav class="icons"><a class="icon-link book" href="../shelf/index.html" title="Bookshelf" aria-label="Bookshelf"></a></nav>
 </header>
 <div class="dx-panel">
   <p id="tape-now" aria-live="polite"></p>
   <div id="tape-voices" role="group" aria-label="Voice for the diary summaries">
-    <span>voice</span>
-    <button data-voice="story" aria-pressed="true">Storyteller</button>
-    <button data-voice="radio" aria-pressed="false">Night radio</button>
-    <button data-voice="mika" aria-pressed="false">Mika's voice note</button>
+    <button data-voice="story" aria-pressed="true">Story</button>
+    <button data-voice="radio" aria-pressed="false">Radio</button>
+    <button data-voice="mika" aria-pressed="false">Mika</button>
   </div>
-  <p class="dx-help"><b>▶Ⅱ</b> play the diary · <b>REC</b> record your own · <b>◀◀ ▶▶</b> wind · lid: change cassette · voices by ElevenLabs</p>
 </div>

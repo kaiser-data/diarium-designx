@@ -6,7 +6,7 @@
     { id: "italy", title: "Italy by train" }, { id: "lisboa", title: "Lisboa" }, { id: "iceland", title: "Iceland" },
     { id: "berlin", title: "First year in Berlin" }, { id: "mine", title: "My tape" },
   ];
-  const VOICES = { story: "Storyteller", radio: "Night radio", mika: "Mika's voice note" };
+  const VOICES = { story: "story", radio: "radio", mika: "Mika" };
   const $ = (s) => document.querySelector(s);
   const REC = window.REC, audio = new Audio(), bed = new Audio(), sfx = (n) => { const a = new Audio(`audio/${n}.mp3`); a.volume = 0.5; a.play().catch(() => {}); };
   audio.preload = "auto"; bed.loop = true; bed.volume = 0.2;

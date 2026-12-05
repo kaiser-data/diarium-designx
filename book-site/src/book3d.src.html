@@ -46,6 +46,11 @@ body.open .bar{opacity:1;pointer-events:auto;transition-delay:.9s}
 body.open .hint,body:not(.ready) .hint{opacity:0}
 .sr{position:fixed;left:50%;top:50%;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sr:focus-visible{width:auto;height:auto;clip:auto;transform:translate(-50%,-50%);padding:10px 16px;background:rgba(20,12,6,.8);border-radius:20px;z-index:9}
+.icons{margin-left:auto;display:flex;gap:10px}
+.icon-link{display:block;width:46px;height:46px;border-radius:50%;background:rgba(20,12,6,.45) center/32px no-repeat;transition:background-color .2s,transform .2s}
+.icon-link:hover{background-color:rgba(20,12,6,.75);transform:translateY(-1px)}
+.icon-link.book{background-image:url({{IMG:icon-book.png}})}
+.icon-link.mic{background-image:url({{IMG:icon-mic.png}})}
 #assets{display:none}
 </style>
 </head>
@@ -53,8 +58,8 @@ body.open .hint,body:not(.ready) .hint{opacity:0}
 <div class="room" aria-hidden="true"></div>
 <canvas id="gl" aria-label="Mika's diary, a 3D book. Use the arrow keys to turn pages and Escape to close."></canvas>
 <header class="top">
-  <span class="word">Diarium</span><span class="sub">Mika's week · Italy by train · Jun 8–14, 2026</span>
-  <a class="next-page shelf-link" href="{{ROOT}}shelf/index.html">← Bookshelf</a><a class="next-page" href="{{ROOT}}recorder/index.html" id="next-page">Page 2 →</a>
+  <span class="word">Diarium</span>
+  <nav class="icons"><a class="icon-link book" href="{{ROOT}}shelf/index.html" title="Bookshelf" aria-label="Bookshelf"></a><a class="icon-link mic" href="{{ROOT}}recorder/index.html" title="Tape recorder" aria-label="Tape recorder"></a></nav>
 </header>
 <button class="sr" id="openbtn">Open the book</button>
 <p class="hint" id="hint">Click the book to open it</p>

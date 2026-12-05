@@ -709,7 +709,7 @@ function frame(now) {
 }
 window.__book = { get state() { return state; }, get spread() { return leftCount; }, get turns() { return turns.length; }, get frames() { return frames; }, openBook, closeBook, turnNext, turnPrev, renderer };
 (async () => {
-  document.title = `Diarium · ${BOOK.title}`; $(".sub").textContent = BOOK.sub;
+  document.title = `Diarium · ${BOOK.title}`; 
   await Promise.all([...document.querySelectorAll("#assets img")].map((i) => i.decode().catch(() => {})));
   await Promise.all(['500 40px Caveat', '600 40px Caveat', '700 40px Caveat', '400 40px Caveat', '600 40px Fraunces', '400 40px "Special Elite"', '500 40px Fraunces'].map((f) => document.fonts.load(f)));
   // the binding and the cover were drawn before images and fonts were ready: paint them again

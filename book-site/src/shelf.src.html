@@ -35,6 +35,11 @@ body.leave #gl{opacity:0;transition:opacity .4s}
 #tip span{font-family:"Special Elite",monospace;font-size:12px;color:#5a4a3b}
 #list{position:fixed;left:-9999px;top:0}
 #list button:focus-visible{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);padding:8px 14px;background:rgba(20,12,6,.8);border-radius:18px}
+.icons{margin-left:auto;display:flex;gap:10px}
+.icon-link{display:block;width:46px;height:46px;border-radius:50%;background:rgba(20,12,6,.45) center/32px no-repeat;transition:background-color .2s,transform .2s}
+.icon-link:hover{background-color:rgba(20,12,6,.75);transform:translateY(-1px)}
+.icon-link.book{background-image:url({{IMG:icon-book.png}})}
+.icon-link.mic{background-image:url({{IMG:icon-mic.png}})}
 #assets{display:none}
 </style>
 </head>
@@ -42,8 +47,8 @@ body.leave #gl{opacity:0;transition:opacity .4s}
 <div class="room" aria-hidden="true"></div>
 <canvas id="gl" aria-label="Mika's bookshelf with four diaries"></canvas>
 <header class="top">
-  <span class="word">Diarium</span><span class="sub">Mika's bookshelf · four diaries</span>
-  <a class="next-page first" href="{{ROOT}}index.html">Italy diary</a><a class="next-page" href="{{ROOT}}recorder/index.html">Page 2 →</a>
+  <span class="word">Diarium</span>
+  <nav class="icons"><a class="icon-link mic" href="{{ROOT}}recorder/index.html" title="Tape recorder" aria-label="Tape recorder"></a></nav>
 </header>
 <p class="hint">pick a diary</p>
 <div id="tip" aria-hidden="true"></div>
