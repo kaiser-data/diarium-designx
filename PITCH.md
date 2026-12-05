@@ -1,6 +1,6 @@
 # Diarium · 3-minute pitch (design focus)
 
-About 440 spoken words, roughly 140 words a minute. *Italics* are what you do on screen. Live demo: https://diarium-61d.pages.dev
+About 370 spoken words: 2:40 of talking plus the demo pauses makes 3 minutes. *Italics* are what you do on screen. Live demo: https://diarium-61d.pages.dev
 Every page has one bar at the bottom: page arrows and × while a book is open, then the book icon (bookshelf) and the microphone (tape recorder).
 
 ---
