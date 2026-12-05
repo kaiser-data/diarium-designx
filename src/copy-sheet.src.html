@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diarium · copy sheet</title>
+<style>
+@font-face{font-family:"Fraunces";src:url({{FONT:assets/fonts/fraunces-var.woff2}}) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Public Sans";src:url({{FONT:assets/fonts/public-sans-400.woff2}}) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Public Sans";src:url({{FONT:assets/fonts/public-sans-600.woff2}}) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Special Elite";src:url({{FONT:assets/fonts/special-elite-400.woff2}}) format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#14110f;--bg2:#1d1916;--bg3:#2a2420;--cream:#efe4cc;--mute:#a39886;--dim:#6f665b;--amber:#f0b45a;--ok:#8fbf7a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--cream);font:16px/1.55 "Public Sans",sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--amber);color:var(--bg)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:64px 24px 96px}
+header{margin-bottom:40px}
+h1{font-family:Fraunces,serif;font-weight:560;font-size:48px;letter-spacing:-.02em;line-height:1}
+header p{font-family:"Special Elite",monospace;font-size:14px;color:var(--mute);margin-top:12px}
+h2{font-family:Fraunces,serif;font-weight:560;font-size:24px;margin:48px 0 14px}
+.f{padding:16px 0;border-top:1px solid var(--bg3)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+.top b{font-weight:600;font-size:14px;color:var(--mute)}
+.top small{font-family:"Special Elite",monospace;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.val{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;font-size:17px;max-width:68ch}
+.val.big{font-family:Fraunces,serif;font-size:26px;font-weight:500;line-height:1.2}
+.row{display:flex;gap:16px;align-items:flex-start}
+.row .val{flex:1}
+button{flex:none;font:600 14px "Public Sans",sans-serif;color:var(--bg);background:var(--cream);border:0;border-radius:18px;height:36px;padding:0 16px;cursor:pointer;min-width:84px;transition:background .2s}
+button:hover{background:#fff}
+button.done{background:var(--ok)}
+.todo{color:var(--amber)}
+.check{list-style:none}
+.check li{display:flex;gap:10px;align-items:baseline;padding:6px 0}
+.check input{accent-color:var(--amber);width:16px;height:16px;transform:translateY(2px)}
+footer{margin-top:56px;font-family:"Special Elite",monospace;font-size:12px;color:var(--dim)}
+@media (max-width:560px){.row{flex-direction:column}h1{font-size:38px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Diarium · copy sheet</h1>
+  <p>DesignX Hackathon · 5 Dec 2026 · one click copies each field</p>
+</header>
+
+<h2>Submission</h2>
+<div id="fields"></div>
+
+<h2>Before you submit</h2>
+<ul class="check" id="check"></ul>
+
+<footer>Source: HANDOFF.md and the pitch deck v2. Items in amber still need a value.</footer>
+</main>
+<script>
+"use strict";
+const F=[
+ ["Project name","Diarium","big"],
+ ["Tagline","Your year as a book. Your day as a page."],
+ ["One-liner","A diary that looks and feels like a real book: every year is a leather book, every day a page with a photo, a short list and one line of memory. You speak and it types itself."],
+ ["Destination","We want young creatives (18–28) to feel seen and a bit proud of their ordinary days, and end up sharing their week as a Story every Sunday."],
+ ["Problem","Diary apps feel like forms or chores. Streaks punish missed days, so people quit. Memories end up scattered across a camera roll, voice notes and chats, and nobody looks back at them."],
+ ["Solution","Diarium turns each day into a page you would want to keep: tap the mic, talk for a minute, and the page types itself in a typewriter face while your photos are taped in. Every page gets a 6–10 second episode made from that day's own media. Firsts earn stickers, places land on an old paper map, and each month comes back as a shareable Story."],
+ ["How it works (features)","• Shelf: one leather book per year; the current one glows brighter with every kept day\n• Day page: date, weather, taped photo, a short checklist, one handwritten line, a mood tint\n• Speak: Dynamic Island live activity while recording; the page types itself and the best line becomes the headline\n• Episode: a 6–10 s clip from the day's own photos and voice note (motion only, nothing invented)\n• Map: an old paper map with a pin per place\n• Sticker album: firsts earn stickers, empty slots for the ones still to come\n• Month spread → Story: calendar with photos and highlights, exported as a 9:16 image"],
+ ["Design principles","Progress without guilt: collect, never streak. A missed day is an empty page, with no points or leaderboards. Short text: one line of memory, not essays. Episodes use only your own media. Sound is part of the feel: page turn, typewriter, record clunk, sticker press."],
+ ["Target users","Young creatives, 18–28, who take lots of photos and voice notes but never keep a diary. Persona: Mika, 22, Berlin (fictional)."],
+ ["Tools used","Rebrand Gallery (inspiration), Claude and Claude Code (prompting, pitch deck, prototype), Figma (design, deck, keyframe animation), Figma AI (image generation), ElevenLabs (sound effects), Codex and Grok (second opinions)."],
+ ["Planned tech","iOS native in SwiftUI with ActivityKit for the Dynamic Island, on-device speech recognition for live typing, SwiftData for local-first storage, and Wan 2.2 image-to-video on Modal for the episodes."],
+ ["What's next","Real per-day video generation, 360° place scenes, a people view, sync, Android."],
+ ["Team / credits","App design: [Name] · Concept, pitch and prototype: Martin","todo"],
+ ["Pitch deck (Figma)","https://www.figma.com/design/BGt4Hfes8lKMZgiRQJySSk (page Pitch, flow \"Journal · pitch\")"],
+ ["App design (Figma)","https://www.figma.com/design/VRREK69gNOw1SfE6jSQL4P"],
+ ["Live app (desktop, real voice)","https://diarium-61d.pages.dev"],
+ ["Image prompts","https://claude.ai/artifact/82TiBD54Nrd6pEbLqPV9gw"],
+ ["Video","presentation/journal-feel.mp4 (14.5 s, with sound)"]
+];
+const CHECK=["Replace [Name] with the designer's name (also on deck slide 1)","Attach journal-feel.mp4 or a screen recording of the prototype","Check the Figma deck's share settings (anyone with the link can view)","App name decided: Diarium"];
+const box=document.getElementById("fields");
+F.forEach(([label,val,kind])=>{
+  const f=document.createElement("div");f.className="f";
+  const top=document.createElement("div");top.className="top";
+  const b=document.createElement("b");b.textContent=label;const sm=document.createElement("small");sm.textContent=val.length+" chars";top.append(b,sm);
+  const row=document.createElement("div");row.className="row";
+  const v=document.createElement("div");v.className="val"+(kind==="big"?" big":"")+(kind==="todo"?" todo":"");v.textContent=val;
+  const btn=document.createElement("button");btn.textContent="Copy";btn.setAttribute("aria-label","Copy "+label);
+  btn.addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(val);}
+    catch(e){const r=document.createRange();r.selectNodeContents(v);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");s.removeAllRanges();}
+    btn.textContent="Copied";btn.classList.add("done");setTimeout(()=>{btn.textContent="Copy";btn.classList.remove("done");},1500);
+  });
+  row.append(v,btn);f.append(top,row);box.append(f);
+});
+const KEY="journal-copysheet-check";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){}
+const ul=document.getElementById("check");
+CHECK.forEach((t,i)=>{const li=document.createElement("li");const l=document.createElement("label");l.style.display="flex";l.style.gap="10px";
+  const c=document.createElement("input");c.type="checkbox";c.checked=!!st[i];c.addEventListener("change",()=>{st[i]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}});
+  l.append(c,document.createTextNode(t));li.append(l);ul.append(li);});
+</script>
+</body>
+</html>

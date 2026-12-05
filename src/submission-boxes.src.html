@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diarium · submission boxes</title>
+<style>
+@font-face{font-family:"Fraunces";src:url({{FONT:assets/fonts/fraunces-var.woff2}}) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Public Sans";src:url({{FONT:assets/fonts/public-sans-400.woff2}}) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Public Sans";src:url({{FONT:assets/fonts/public-sans-600.woff2}}) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Special Elite";src:url({{FONT:assets/fonts/special-elite-400.woff2}}) format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#14110f;--bg2:#1d1916;--bg3:#2a2420;--cream:#efe4cc;--mute:#a39886;--dim:#6f665b;--amber:#f0b45a;--ok:#8fbf7a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--cream);font:16px/1.55 "Public Sans",sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--amber);color:var(--bg)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:64px 24px 96px}
+header{margin-bottom:40px}
+h1{font-family:Fraunces,serif;font-weight:560;font-size:48px;letter-spacing:-.02em;line-height:1}
+header p{font-family:"Special Elite",monospace;font-size:14px;color:var(--mute);margin-top:12px}
+h2{font-family:Fraunces,serif;font-weight:560;font-size:24px;margin:48px 0 14px}
+.f{padding:16px 0;border-top:1px solid var(--bg3)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+.top b{font-weight:600;font-size:14px;color:var(--mute)}
+.top small{font-family:"Special Elite",monospace;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.val{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;font-size:17px;max-width:68ch}
+.val.big{font-family:Fraunces,serif;font-size:26px;font-weight:500;line-height:1.2}
+.row{display:flex;gap:16px;align-items:flex-start}
+.row .val{flex:1}
+button{flex:none;font:600 14px "Public Sans",sans-serif;color:var(--bg);background:var(--cream);border:0;border-radius:18px;height:36px;padding:0 16px;cursor:pointer;min-width:84px;transition:background .2s}
+button:hover{background:#fff}
+button.done{background:var(--ok)}
+.todo{color:var(--amber)}
+.check{list-style:none}
+.check li{display:flex;gap:10px;align-items:baseline;padding:6px 0}
+.check input{accent-color:var(--amber);width:16px;height:16px;transform:translateY(2px)}
+footer{margin-top:56px;font-family:"Special Elite",monospace;font-size:12px;color:var(--dim)}
+@media (max-width:560px){.row{flex-direction:column}h1{font-size:38px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Diarium · submission</h1>
+  <p>Two boxes for the form · "Are you using ElevenLabs?" → Yes</p>
+</header>
+<div id="fields"></div>
+</main>
+<script>
+"use strict";
+const F=[["Describe your project", "Diarium is a diary that looks and feels like a real book. Every year is a leather book on your shelf, every day a page: a taped photo, a short checklist, one handwritten line and a mood colour. You don't write it, you say it. Tap the mic, talk for a minute, and the page types itself like an old typewriter. The best line becomes the headline.\n\nWe were inspired by the notebooks, ticket stubs and mixtapes people used to keep, and by how rarely we look back at today's camera rolls and voice notes. Diary apps feel like forms, and streaks punish you for a missed day, so people quit.\n\nWhat makes Diarium special:\n• Progress without guilt: you collect, never streak. A missed day is just an empty page. Firsts earn stickers, and this year's book glows brighter with every page you keep.\n• Every page gets a short episode, a 6–10 second clip made only from that day's own photos and voice note. Nothing is invented.\n• Places land on an old paper map, and each month comes back as a Story you can share.\n• Sound is part of the feel: page turns, typewriter keys, a cassette clunk when you record.\n\nMade for young creatives (18–28) who want to feel a bit proud of their ordinary days.", 1200], ["How exactly are you using ElevenLabs?", "We used ElevenLabs to make the sound of Diarium. The audio for the story video was created with ElevenLabs. We also used it to generate all the interface sound effects: a page turn, typewriter keys and the end-of-line bell, a cassette clunk when recording starts, a sticker being pressed on, a map pin dropping and a book closing. These sounds play in the prototype and are mixed into our pitch animation, so keeping a diary feels like handling a real book. Next, we plan to use ElevenLabs realtime speech-to-text so your words appear live while you speak and the page types itself.", null]];
+const box=document.getElementById("fields");
+F.forEach(([label,val,max])=>{
+  const f=document.createElement("div");f.className="f";
+  const top=document.createElement("div");top.className="top";
+  const b=document.createElement("b");b.textContent=label;const sm=document.createElement("small");sm.textContent=val.length+(max?" / "+max:"")+" chars";top.append(b,sm);
+  const row=document.createElement("div");row.className="row";
+  const v=document.createElement("div");v.className="val";v.textContent=val;
+  const btn=document.createElement("button");btn.textContent="Copy";btn.setAttribute("aria-label","Copy "+label);
+  btn.addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(val);}
+    catch(e){const r=document.createRange();r.selectNodeContents(v);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");s.removeAllRanges();}
+    btn.textContent="Copied";btn.classList.add("done");setTimeout(()=>{btn.textContent="Copy";btn.classList.remove("done");},1500);
+  });
+  row.append(v,btn);f.append(top,row);box.append(f);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a1d12">
+<title>Diarium · Mika's week</title>
+<style>
+/* VOICE: quiet, close, like holding a real book in a warm room
+   IDEA: a real book under a desk lamp; the room behind it is out of focus
+   PICTURE: three.js book with generated leather, paper and cover textures; pages drawn on the paper in code
+   COLOUR and TYPE: green leather, cream paper, gold; Caveat handwriting, Special Elite typing, Fraunces for the few labels
+   LAYOUT: the book in the middle, almost nothing around it */
+@font-face{font-family:"Fraunces";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/fraunces-var.woff2}}) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:"Caveat";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/caveat-var.woff2}}) format("woff2");font-weight:400 700;font-display:block}
+@font-face{font-family:"Special Elite";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/special-elite-400.woff2}}) format("woff2");font-weight:400;font-display:block}
+:root{--cream:#f3e9d2;--honey:#f1d667;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{overflow:hidden;background:#2a1d12;color:var(--cream);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--honey);outline-offset:3px;border-radius:4px}
+
+/* the room, out of focus */
+.room{position:fixed;inset:-30px;background:url({{IMG:room-blur.jpg}}) center/cover;transform:scale(1.04);transition:transform 1.6s cubic-bezier(.16,1,.3,1),filter 1.6s}
+.room::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 55%,rgba(0,0,0,0) 30%,rgba(10,5,0,.55) 100%)}
+body.open .room{transform:scale(1.08);filter:brightness(.82)}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .6s}
+body.ready #gl{opacity:1}
+
+/* header and controls: as little as possible */
+.top{position:fixed;left:28px;right:28px;top:22px;display:flex;align-items:baseline;gap:16px;z-index:5;text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
+.top a{pointer-events:auto}
+.word{font-family:"Fraunces",serif;font-weight:560;font-size:26px;letter-spacing:-.02em}
+.sub{font-family:"Special Elite",monospace;font-size:13px;opacity:.85}
+.next-page{margin-left:auto;font-family:"Special Elite",monospace;font-size:13px;color:var(--cream);text-decoration:none;padding:8px 14px;border-radius:18px;background:rgba(20,12,6,.45)}
+.next-page:hover{background:rgba(20,12,6,.7)}
+.bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;z-index:5;padding:6px;border-radius:26px;background:rgba(20,12,6,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .5s}
+body.open .bar{opacity:1;pointer-events:auto;transition-delay:.9s}
+.bar button{height:40px;min-width:40px;padding:0 14px;border-radius:20px;font-size:14px}
+.bar button:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.bar .pos{font-family:"Special Elite",monospace;font-size:13px;min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
+.hint{position:fixed;left:0;right:0;bottom:30px;text-align:center;font-family:"Special Elite",monospace;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.6);z-index:4;transition:opacity .4s;pointer-events:none}
+body.open .hint,body:not(.ready) .hint{opacity:0}
+.sr{position:fixed;left:50%;top:50%;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr:focus-visible{width:auto;height:auto;clip:auto;transform:translate(-50%,-50%);padding:10px 16px;background:rgba(20,12,6,.8);border-radius:20px;z-index:9}
+#assets{display:none}
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true"></div>
+<canvas id="gl" aria-label="Mika's diary, a 3D book. Use the arrow keys to turn pages and Escape to close."></canvas>
+<header class="top">
+  <span class="word">Diarium</span><span class="sub">Mika's week · Italy by train · Jun 8–14, 2026</span>
+  <a class="next-page" href="desk/" id="next-page">Page 2 →</a>
+</header>
+<button class="sr" id="openbtn">Open the book</button>
+<p class="hint" id="hint">Click the book to open it</p>
+<nav class="bar" aria-label="Pages">
+  <button id="prev" aria-label="Previous page">‹</button>
+  <span class="pos" id="pos" aria-live="polite"></span>
+  <button id="next" aria-label="Next page">›</button>
+  <button id="close">Close</button>
+  <button id="snd" aria-pressed="true">Sound on</button>
+</nav>
+
+<div id="assets" aria-hidden="true">
+  <img data-k="cover" src="{{IMG:cover.jpg}}" alt=""><img data-k="leather" src="{{IMG:leather.jpg}}" alt="">
+  <img data-k="paper" src="{{IMG:paper.jpg}}" alt=""><img data-k="edges" src="{{IMG:edges-h.jpg}}" alt="">
+  <img data-k="milan" src="{{IMG:milan-galleria.jpg}}" alt=""><img data-k="como" src="{{IMG:como-ferry.jpg}}" alt="">
+  <img data-k="dolo" src="{{IMG:dolo-sign.jpg}}" alt=""><img data-k="rifugio" src="{{IMG:dolo-trecime.jpg}}" alt="">
+  <img data-k="vernazza" src="{{IMG:ct-vernazza.jpg}}" alt=""><img data-k="manarola" src="{{IMG:ct-manarola.jpg}}" alt="">
+  <img data-k="train" src="{{IMG:train-home.jpg}}" alt="">
+  <img data-k="firsttime" src="{{IMG:firsttime.png}}" alt=""><img data-k="moon" src="{{IMG:moon.png}}" alt="">
+  <img data-k="tape" src="{{IMG:tape.png}}" alt=""><img data-k="ticket" src="{{IMG:ticket.png}}" alt="">
+</div>
+<script type="application/json" id="snd-data">{"page":"{{SND:page_turn.mp3}}","close":"{{SND:book_close.mp3}}"}</script>
+<script>
+{{JS:book3d.bundle.js}}
+</script>
+</body>
+</html>

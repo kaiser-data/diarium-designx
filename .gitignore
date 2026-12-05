@@ -1,0 +1,8 @@
+.env
+.env.*
+.dev.vars
+.DS_Store
+.wrangler/
+node_modules/
+presentation/
+book-site/build/

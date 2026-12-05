@@ -1,0 +1,80 @@
+{
+  "intro": "A realistic book is made in passes, not in one prompt. First the raw materials, flat and tileable. Then the book itself, built from those materials as references. Then the website puts the pieces together and adds what images can't do well: page turns, light and text.",
+  "steps": [
+    {
+      "id": "step1",
+      "title": "Step 1 · Materials",
+      "why": "Materials first: they decide the feeling. Flat light and no objects, so they can be reused everywhere.",
+      "items": [
+        {"img": "step1/leather.jpg", "name": "Leather", "verdict": "keep", "note": "Fine pebble grain, calm green. The base for every later image.",
+         "prompt": "Seamless tileable texture, top-down macro photo of bottle-green (#2e4a37) full-grain bookbinding leather, fine natural pebble grain, visible pores, very slight wear with a lighter patina on the raised grain, flat even studio lighting, no seams, no stitching, no objects, no text, photorealistic, square 1:1."},
+        {"img": "step1/paper.jpg", "name": "Paper", "verdict": "replaced", "note": "Clean and correct, but too new. Replaced in step 1b.",
+         "prompt": "Seamless tileable texture of cream wove writing paper (#efe4cb), fine cotton fibres, subtle cloudy formation, tiny specks, no lines, no ribs, flat even daylight, no shadows, no objects, no text, photorealistic macro, square 1:1."},
+        {"img": "step1/edges.jpg", "name": "Page edges", "verdict": "keep", "note": "Used for the closed book's fore-edge and bottom edge.",
+         "prompt": "Macro photo of the fore-edge of a thick closed notebook: hundreds of stacked cream paper page edges seen straight-on, slightly uneven, fine horizontal lines, gentle warm light, the edges fill the whole frame, no background, photorealistic, wide 3:1."},
+        {"img": "step1/room.jpg", "name": "Room", "verdict": "keep", "note": "Blurred further in code, so the book stays the subject.",
+         "prompt": "A cozy small room in the evening, warm table lamp glow, a wooden bookshelf with old books, a window with dusk light and linen curtains, plants, an oak desk in the foreground, shallow depth of field with strong soft bokeh, warm cream and bottle-green tones, photographic, no people, no text, landscape 3:2."}
+      ]
+    },
+    {
+      "id": "step1b",
+      "title": "Step 1b · Make it older",
+      "why": "Feedback: \"more texture, a bit old, less perfection, more harmony.\" Age is added as a second pass, with the first texture as the reference, so colour and scale stay the same.",
+      "items": [
+        {"img": "step1b/paper-aged.jpg", "name": "Aged paper", "verdict": "keep", "note": "Warm ivory, faint foxing, uneven tone. This is the feeling.",
+         "prompt": "Seamless tileable texture of OLD cream writing paper from a well-used diary: warm ivory with a slightly yellowed tone, visible cotton fibres and cloudy formation, faint foxing spots, very soft uneven tone, a few tiny specks, a whisper of handling marks, no lines, no text, no folds, flat even daylight, no shadows, photorealistic macro, harmonious and calm, square 1:1."},
+        {"img": "step1b/leather-aged.jpg", "name": "Worn leather, try 1", "verdict": "rejected", "note": "Grain far too coarse, reads as reptile skin. The prompt said \"pebble grain\" but gave no size.",
+         "prompt": "Seamless tileable texture, top-down macro of bottle-green full-grain bookbinding leather that has been carried for years: natural pebble grain, softened sheen, gentle lighter wear on the raised grain, faint scuffs and a few tiny scratches, subtle tonal variation, flat even studio light, no seams, no stitching, no text, photorealistic, harmonious, square 1:1."},
+        {"img": "step1b/leather-aged-v2.jpg", "name": "Worn leather, try 2", "verdict": "keep", "note": "Fixed by naming the grain size, passing step 1 leather as reference, and saying what NOT to do.",
+         "ref": "step1/leather.jpg",
+         "prompt": "Seamless tileable texture, top-down macro of bottle-green full-grain bookbinding leather with a FINE, SMALL-SCALE natural grain (each grain cell about 1-2 mm, like the reference), carried for years: softened satin sheen, gentle lighter wear on the raised grain, a few faint scuffs, subtle tonal variation, NO large pebbles, no reptile pattern, flat even light, no seams, no text, photorealistic, square 1:1. Keep the grain scale and colour of the reference; only add age."}
+      ]
+    },
+    {
+      "id": "step2",
+      "title": "Step 2 · The book from its materials",
+      "why": "Each book image gets the step 1 textures as references and a strict view: straight-on for the cover, top-down for the spread, so the website can line them up.",
+      "items": [
+        {"img": "step2/cover.jpg", "name": "Front cover", "verdict": "replaced", "note": "Good layout and lettering. Aged in step 2b.", "ref": "step1/leather.jpg",
+         "prompt": "Photorealistic, perfectly straight-on flat view (no perspective, orthographic) of the FRONT COVER of a hardbound diary bound in this exact bottle-green full-grain leather. Slightly rounded corners. A thin blind-debossed border about 1 cm inside the edges. Centered in the middle: the word 'Diarium' in gold foil, classic high-contrast serif lettering, below it '2026' in smaller gold foil, and a small gold four-point star under the year. A slightly raised spine edge with a hinge groove along the left side. Soft even studio light, the cover fills the frame edge to edge, no background, no shadow, no other text. Portrait 3:4."},
+        {"img": "step2/spread.jpg", "name": "Open spread", "verdict": "replaced", "note": "Real gutter, solid spine in the middle. Too new, aged in step 2b.", "ref": "step1/paper.jpg + step1/leather.jpg",
+         "prompt": "Top-down photo of an OPEN hardbound diary lying flat: bottle-green leather boards visible as a narrow border around the pages and a solid leather spine visible in the center under the gutter. Two BLANK pages of this exact cream paper, curving gently down into the center gutter with a soft gutter shadow, page stacks visible as thin layered edges on both sides. Even soft daylight, the book fills 92% of the frame on a plain very dark background, no text, nothing on the pages. Landscape 3:2."},
+        {"img": "step2/closed.jpg", "name": "Closed, 3/4 hero", "verdict": "keep", "note": "For slides and social posts, not used on the page.", "ref": "step1/leather.jpg",
+         "prompt": "Photorealistic 3/4 view of a closed hardbound diary lying on an oak desk: bottle-green full-grain leather like this texture, gold foil 'Diarium' and '2026' centered on the cover, a small gold four-point star, cream page edges visible on the side, rounded corners, soft warm lamp light from the left, shallow depth of field, cozy room softly blurred behind. Landscape 3:2."}
+      ]
+    },
+    {
+      "id": "step2b",
+      "title": "Step 2b · Age the book, keep the layout",
+      "why": "An edit, not a new image: say what must stay exactly the same, then change only the material and the wear.",
+      "items": [
+        {"img": "step2b/spread-aged.jpg", "name": "Aged spread", "verdict": "keep", "note": "Yellowed page stacks, soft corners, lived-in. Used on the website.", "ref": "step1b/paper-aged.jpg + step1/leather.jpg",
+         "prompt": "Top-down photo of an OPEN, well-used hardbound diary lying flat: bottle-green leather boards visible as a narrow border around the pages, a solid leather spine visible in the center under the gutter. Two BLANK pages of this exact aged ivory paper (reference 1) with its faint foxing and uneven tone, curving gently down into the center gutter with a soft gutter shadow, slightly wavy page edges, page stacks visible as thin layered edges on both sides, a little softness at the corners from use. Leather like reference 2. Warm soft daylight, the book fills 92% of the frame on a plain very dark background, no text, nothing on the pages. Landscape 3:2."},
+        {"img": "step2b/cover-aged.jpg", "name": "Aged cover", "verdict": "keep", "note": "Layout held exactly; wear is quiet. Push the wear further in a next pass if wanted.", "ref": "step2/cover.jpg + step1b/leather-aged-v2.jpg",
+         "prompt": "Edit of reference 1 (the front cover): keep the layout, the lettering 'Diarium', '2026', the star, the debossed border and the straight-on flat view EXACTLY. Change only the material and age: use the fine-grain aged bottle-green leather of reference 2, add gentle wear: corners softly rubbed and slightly lighter, the gold foil a little worn in places so the leather shows through, a faint patina where hands hold the book, a soft crease along the spine hinge on the left. Harmonious, not damaged. No background, cover fills the frame, portrait 3:4."}
+      ]
+    }
+  ],
+  "rules": [
+    ["One job per image", "A texture is only a texture: flat light, no objects, no text. A cover is only a cover. Mixing jobs gives muddy results."],
+    ["Materials before objects", "Generate leather and paper first, approve them, then pass them as references for the cover and the spread. That keeps every image in the same world."],
+    ["Name the scale", "\"Pebble grain\" gave reptile skin. \"Grain cells 1-2 mm, no large pebbles\" fixed it. Give sizes, counts and distances."],
+    ["Say what must not change", "For edits, list what stays EXACTLY (layout, lettering, view), then the one thing that changes. Models respect preservation lists."],
+    ["Fix the camera", "\"Perfectly straight-on, orthographic\" for the cover, \"top-down\" for the spread, so the website can align pages and content to pixels."],
+    ["Label each reference", "\"Reference 1 is the paper, reference 2 is the leather.\" Unlabelled references get blended unpredictably."],
+    ["Age as a second pass", "Ask for new and clean first, then \"well-used, faint foxing, soft corners, harmonious, not damaged\". Asking for old in one go tends to overshoot into ruin."],
+    ["Leave motion to code", "Page turns from image sequences flicker between frames. A live page curl over the photographed spread is smoother and uses the same paper."],
+    ["Judge in place", "Look at each image inside the website, not alone. The cover-aged wear looked subtle alone and right on the page."]
+  ],
+  "sources": [
+    ["OpenAI · image prompting guide", "https://developers.openai.com/api/docs/guides/image-prompting"],
+    ["OpenAI cookbook · gpt-image-1.5 prompting guide (references by index and role)", "https://developers.openai.com/cookbook/examples/multimodal/image-gen-1.5-prompting_guide"],
+    ["fal.ai · GPT Image 2 prompting (scene, subject, details, constraints; change + preserve)", "https://fal.ai/learn/tools/prompting-gpt-image-2"],
+    ["DEV · subject-lock editing and preservation constraints", "https://dev.to/dylan_huang_2686f6cef827a/gpt-image-2-subject-lock-editing-a-practical-guide-to-inputfidelity-1mce"],
+    ["Hailuo · tileable textures for game art (scale, flat light, no baked shadows)", "https://hailuoai.video/knowledge/generative-ai-tileable-textures-game-art"],
+    ["Dreamina · seamless texture generation", "https://dreamina.capcut.com/resource/ai-image-generator-for-seamless-textures"],
+    ["FluxNote · book cover prompts (gold stamping, aging, 3:4)", "https://fluxnote.io/guides/book-covers-prompts"],
+    ["Krea · open book close-up example (gutter shadow wording)", "https://www.krea.ai/feed/a-close-up-grayscale-photograph-of-an-open-book-the-smooth-e385174f-d032-5eaf-a89c-e6de32143053"],
+    ["ambientCG · free CC0 PBR materials (paper, leather) as a fallback", "https://ambientcg.com"]
+  ]
+}

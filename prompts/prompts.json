@@ -1,0 +1,73 @@
+{
+  "style": "Warm analogue still life, soft window light from the left, deep warm-black background (#14110f), cream paper (#e7dabf), bottle-green leather (#2e4a37), brass and gold foil accents, honey highlighter yellow (#f1d667). Real materials with visible texture: grain, fibres, stitching, tape. Calm, personal, made by a person. No text unless quoted, no logos, no watermarks.",
+  "groups": [
+    {
+      "id": "objects",
+      "title": "Hero objects",
+      "note": "One object per image, for slides, the shelf and the app's empty states.",
+      "items": [
+        {"id": "book-2026", "size": "1024x1024", "prompt": "A bottle-green leather year diary standing slightly angled on a dark wooden shelf, the year \"2026\" embossed in worn gold foil on the cover, a small four-point star below it, cream page edges visible, a brass snap strap on the right side. Two older diaries beside it: brown leather \"2025\" and grey leather \"2024\"."},
+        {"id": "book-open", "size": "1536x1024", "prompt": "An open leather diary seen from above on a dark desk, two cream pages: the left page has one taped polaroid of a mountain trail, the right page has a few typed lines and one line highlighted in yellow marker. A brass clothespin clipped to the top corner. Shallow depth of field."},
+        {"id": "typewriter", "size": "1024x1024", "prompt": "A dark green vintage portable typewriter with a sheet of cream paper in it, two typed lines visible but unreadable, warm desk lamp light, dust in the air."},
+        {"id": "cassette", "size": "1024x1024", "prompt": "A cream cassette tape with a handwritten paper label reading \"Week 24 · Italy\", lying on dark linen, reels visible through the window."},
+        {"id": "clothesline", "size": "1536x1024", "prompt": "A linen pinboard in a wooden frame with a thin cord stretched across it in a gentle sag, seven wooden clothespins on the cord, each holding a small polaroid photo of a different European travel scene (station, lake, mountain, sea), small handwritten paper notes taped under some photos."},
+        {"id": "pegs", "size": "1024x1024", "prompt": "Five natural wooden clothespins with steel springs scattered on cream paper, top-down, soft shadows, one pin clipping a torn ticket stub."},
+        {"id": "suitcase", "size": "1024x1024", "prompt": "A small worn travel suitcase, half open, with a green leather diary, a rail ticket, a folded paper map of northern Italy and a cassette inside, top-down."}
+      ]
+    },
+    {
+      "id": "stickers",
+      "title": "Sticker sheet for firsts",
+      "note": "Die-cut stickers with a thick white border on a flat grey background, so they cut out cleanly.",
+      "items": [
+        {"id": "stickers-travel", "size": "1536x1024", "prompt": "A sheet of 8 glossy die-cut vinyl stickers with thick white borders on a flat mid-grey background, evenly spaced, not overlapping: a red-and-white Italian train, a small ferry boat on green water, a mountain with three rock towers, a swimmer diving off rocks into blue sea, an espresso cup, a slice of focaccia, a sunset over colourful cliff houses, a paper rail ticket. Flat illustration, bold simple shapes, warm colours."},
+        {"id": "stickers-firsts", "size": "1536x1024", "prompt": "A sheet of 6 glossy die-cut vinyl stickers with thick white borders on a flat mid-grey background, evenly spaced: a yellow star with hand lettering \"1st time\", a red heart, a green mountain badge with \"summit\", a blue wave with \"first swim\", a cassette tape, a crescent moon. Playful, hand-drawn feel, no extra text."},
+        {"id": "stamps", "size": "1536x1024", "prompt": "Six vintage postage stamps with perforated edges and round ink cancellation marks on cream paper, each with a small painting: Milan glass arcade, Lake Como ferry, Dolomite peaks, Vernazza harbour, Manarola at sunset, a night train. Muted colours, slightly misaligned prints."}
+      ]
+    },
+    {
+      "id": "days",
+      "title": "Day photos for the travel week",
+      "note": "Phone-snapshot look, one interesting picture per day. Faces turned away or not visible.",
+      "items": [
+        {"id": "mon-milan", "size": "1024x1536", "prompt": "Phone snapshot from a traveller's hand: an espresso cup on a marble bar counter in Milan, the glass roof of an arcade blurred in the background, morning light, slightly tilted framing, natural colours, no faces."},
+        {"id": "tue-como", "size": "1536x1024", "prompt": "Phone snapshot from the deck of a small ferry on Lake Como, deep green water, pastel village houses and mountains, the railing and a backpack strap in the foreground, bright afternoon, no faces."},
+        {"id": "wed-dolomites", "size": "1024x1536", "prompt": "Phone snapshot on a mountain trail in the Dolomites at six in the morning, fog in the valley, three rock towers emerging from the fog, a hiker's boots and poles at the bottom of the frame, cold blue light turning gold."},
+        {"id": "thu-rifugio", "size": "1024x1024", "prompt": "Phone snapshot inside a mountain hut: a bowl of soup and a slice of apple strudel on a wooden table, a wool blanket and a window with peaks outside, warm lamp light."},
+        {"id": "fri-vernazza", "size": "1536x1024", "prompt": "Phone snapshot of the small harbour of Vernazza, a swimmer seen from behind jumping off the rocks into turquoise water, colourful houses, harsh midday sun, a towel and focaccia in the corner of the frame."},
+        {"id": "sat-manarola", "size": "1024x1536", "prompt": "Phone snapshot of Manarola's cliff houses at sunset from the coastal path, pink and orange sky, a little lens flare, quiet and warm."},
+        {"id": "sun-train", "size": "1536x1024", "prompt": "Phone snapshot from a train window seat: an open green leather diary and a pen on the fold-down table, Alpine landscape rushing by outside, late afternoon light, reflections in the glass."}
+      ]
+    },
+    {
+      "id": "brand",
+      "title": "App icon and brand",
+      "note": "For the app icon, the desktop app and the deck.",
+      "items": [
+        {"id": "icon", "size": "1024x1024", "prompt": "An app icon: a small bottle-green leather book with gold foil star, a single wooden clothespin clipped to its top edge, centred on a warm-black rounded square, soft studio light, simple and legible at small sizes, no text."},
+        {"id": "icon-alt", "size": "1024x1024", "prompt": "An app icon: a cream paper page curling at the corner, with a yellow highlighter stroke across it and a tiny cassette sticker, on a bottle-green background, flat with subtle texture, no text."},
+        {"id": "wordmark-scene", "size": "1536x1024", "prompt": "The word \"Diarium\" hand-lettered in gold foil on bottle-green leather, debossed, close-up with raking light showing the grain and stitching."}
+      ]
+    },
+    {
+      "id": "story",
+      "title": "Story and pitch backgrounds",
+      "note": "Empty space on purpose, so text and photos can sit on top.",
+      "items": [
+        {"id": "story-bg", "size": "1024x1536", "prompt": "Vertical background for a phone Story: warm-black desk surface with soft vignette, a strip of masking tape and a wooden clothespin at the top edge, lots of empty space in the middle for photos, subtle paper texture."},
+        {"id": "slide-bg", "size": "1536x1024", "prompt": "Wide presentation background: a dark desk seen from above, a closed green leather diary at the far left edge, a cassette and two clothespins at the far right edge, the middle 60 percent empty and dark for text."},
+        {"id": "map-paper", "size": "1536x1024", "prompt": "An old hand-drawn paper map of northern Italy with soft watercolour, a red thread pinned between Milan, Lake Como, the Dolomites and Cinque Terre with small brass pins, slightly crumpled, warm light."}
+      ]
+    },
+    {
+      "id": "textures",
+      "title": "Seamless textures",
+      "note": "For the app's paper, board and cover surfaces.",
+      "items": [
+        {"id": "tex-paper", "size": "1024x1024", "prompt": "Seamless tileable texture of cream laid paper with fine fibres and very subtle foxing, flat even lighting, no shadows, no objects."},
+        {"id": "tex-linen", "size": "1024x1024", "prompt": "Seamless tileable texture of natural beige linen pinboard with a few tiny pin holes, flat even lighting, no shadows."},
+        {"id": "tex-leather", "size": "1024x1024", "prompt": "Seamless tileable texture of bottle-green pebbled leather with faint wear marks, flat even lighting."}
+      ]
+    }
+  ]
+}

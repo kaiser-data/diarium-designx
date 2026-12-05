@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a1d12">
+<title>Diarium · Mika's week</title>
+<style>
+/* VOICE: quiet, close, like holding a real book in a warm room
+   IDEA: the real book on a desk; the room behind it is out of focus
+   PICTURE: generated leather cover and open spread, live page curl on generated paper
+   COLOUR and TYPE: what the photos give: green leather, cream paper, gold; Caveat handwriting, Special Elite typing, Fraunces for the few labels
+   LAYOUT: the book in the middle, almost nothing around it */
+@font-face{font-family:"Fraunces";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/fraunces-var.woff2}}) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Caveat";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/caveat-var.woff2}}) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Special Elite";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/special-elite-400.woff2}}) format("woff2");font-weight:400;font-display:swap}
+:root{--pen:#2b2118;--pen-soft:#5a4a3b;--cream:#f3e9d2;--honey:#f1d667;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{overflow:hidden;background:#2a1d12;color:var(--cream);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--honey);outline-offset:3px;border-radius:4px}
+img{display:block;-webkit-user-drag:none;user-select:none}
+
+/* the room, out of focus */
+.room{position:fixed;inset:-30px;background:url({{IMG:room-blur.jpg}}) center/cover;transform:scale(1.04);transition:transform 1.4s cubic-bezier(.16,1,.3,1),filter 1.4s}
+.room::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 55%,rgba(0,0,0,0) 30%,rgba(10,5,0,.55) 100%)}
+body.open .room{transform:scale(1.08);filter:brightness(.85)}
+
+/* header and controls: as little as possible */
+.top{position:fixed;left:28px;right:28px;top:22px;display:flex;align-items:baseline;gap:16px;z-index:5;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.word{font-family:var(--display,"Fraunces"),serif;font-weight:560;font-size:26px;letter-spacing:-.02em}
+.sub{font-family:"Special Elite",monospace;font-size:13px;opacity:.85}
+.next-page{margin-left:auto;font-family:"Special Elite",monospace;font-size:13px;color:var(--cream);text-decoration:none;padding:8px 14px;border-radius:18px;background:rgba(20,12,6,.45)}
+.next-page:hover{background:rgba(20,12,6,.7)}
+.bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;z-index:5;padding:6px;border-radius:26px;background:rgba(20,12,6,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .5s .6s}
+body.open .bar{opacity:1}
+.bar button{height:40px;min-width:40px;padding:0 14px;border-radius:20px;font-size:14px}
+.bar button:hover{background:rgba(255,255,255,.12)}
+.bar .pos{font-family:"Special Elite",monospace;font-size:13px;min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
+.hint{position:fixed;left:0;right:0;bottom:30px;text-align:center;font-family:"Special Elite",monospace;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.6);z-index:4;transition:opacity .4s}
+body.open .hint{opacity:0;pointer-events:none}
+
+/* the book: the spread photo defines everything; pages are % boxes over it */
+.stage{position:fixed;inset:0;display:grid;place-items:center;perspective:2600px}
+.book{position:relative;width:var(--bw);height:calc(var(--bw) / 1.5);transform:translateX(-25%);transition:transform 1.1s cubic-bezier(.6,.05,.25,1)}
+body.open .book{transform:none}
+.book::before{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:12%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.65),transparent 70%);filter:blur(10px);z-index:-1}
+.spreadimg{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 0 0 50%);transition:clip-path 1.1s cubic-bezier(.6,.05,.25,1)}
+body.open .spreadimg{clip-path:inset(0 0 0 0)}
+.ink .ph,.ink .stk{mix-blend-mode:normal}
+.pgbox{position:absolute;top:2.2%;height:94.9%;container-type:size;overflow:hidden}
+.pgbox.l{left:5.2%;width:44.5%}
+.pgbox.r{left:50.0%;width:44.4%}
+.content{position:absolute;inset:0;color:var(--pen)}
+.static .content{mix-blend-mode:multiply}
+.static .content .ph,.static .content .stk{mix-blend-mode:normal}
+.pgbox.static{opacity:0;transition:opacity .35s .75s}
+body.open .pgbox.static{opacity:1}
+
+/* closed cover with thickness (fore-edge and bottom edge) */
+.cover{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.05,.25,1),visibility 0s 1.1s;cursor:pointer;z-index:6}
+body.open .cover{transform:rotateY(-180deg);visibility:hidden}
+.cover .front,.cover .back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:0 10px 10px 0;overflow:hidden}
+.cover .front{background:url({{IMG:cover.jpg}}) center/cover;box-shadow:inset 6px 0 10px -4px rgba(0,0,0,.6),0 30px 40px -18px rgba(0,0,0,.85)}
+.cover .front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,240,210,.14),transparent 40%,transparent 70%,rgba(0,0,0,.18))}
+.cover .back{transform:rotateY(180deg);border-radius:10px 0 0 10px;background:url({{IMG:leather.jpg}}) center/300px;box-shadow:inset 0 0 0 9px rgba(0,0,0,.08)}
+.cover .back::after{content:"";position:absolute;inset:3.5% 3% 3.5% 6%;background:url({{IMG:paper.jpg}}) center/400px;box-shadow:inset 0 0 18px rgba(120,90,50,.3)}
+.edge-r{position:absolute;right:-1.6%;top:1.2%;bottom:1.2%;width:1.8%;background:url({{IMG:edges-v.jpg}}) center/cover;border-radius:0 3px 3px 0;box-shadow:inset -2px 0 3px rgba(0,0,0,.25);transition:opacity .2s}
+.edge-b{position:absolute;left:2%;right:0;bottom:-1.8%;height:2%;background:url({{IMG:edges-h.jpg}}) center/cover;border-radius:0 0 3px 3px;box-shadow:inset 0 -2px 3px rgba(0,0,0,.25);transition:opacity .2s}
+body.open .edge-r,body.open .edge-b{opacity:0}
+
+/* the turning page: front = current right page, back = next left page */
+.turn{position:absolute;inset:0;pointer-events:none;z-index:8}
+.turn .shadow-wrap,.turn .flap-wrap,.turn .front-wrap{position:absolute}
+.paper{background:url({{IMG:paper.jpg}}) center/cover;box-shadow:inset 0 0 50px rgba(150,110,50,.24)}
+.turn .shade{position:absolute;width:3000px;height:3000px;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.hot{position:absolute;top:0;bottom:0;width:50%;cursor:pointer;z-index:7;display:none}
+body.open .hot{display:block}
+.hot.r{right:0}.hot.l{left:0}
+.hot.r::after{content:"";position:absolute;right:0;bottom:0;width:18%;height:22%;background:radial-gradient(100% 100% at 100% 100%,rgba(0,0,0,.18),transparent 70%);opacity:0;transition:opacity .25s}
+.hot.r:hover::after{opacity:1}
+
+/* page content, sized to the page with container units */
+.date{position:absolute;left:9cqw;top:7cqh;font-family:"Caveat",cursive;font-weight:600;font-size:10cqw;line-height:1;transform:rotate(-2.5deg);transform-origin:left}
+.date::after{content:"";display:block;height:.45cqw;width:96%;margin-top:.8cqw;background:var(--pen);opacity:.7;transform:rotate(.8deg)}
+.kind{position:absolute;left:9.5cqw;top:19cqh;font-family:"Special Elite",monospace;font-size:2.7cqw;color:var(--pen-soft)}
+.ph{position:absolute;background:#f7f2e6;padding:1.8cqw 1.8cqw 7cqw;box-shadow:0 1cqw 2.2cqw rgba(0,0,0,.35)}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover}
+.ph span{position:absolute;left:0;right:0;bottom:1.2cqw;text-align:center;font-family:"Caveat",cursive;font-size:4.4cqw;color:var(--pen)}
+.ph::before{content:"";position:absolute;top:-2.4cqw;left:50%;width:18cqw;height:5cqw;margin-left:-9cqw;background:rgba(236,222,170,.7);transform:rotate(-4deg)}
+.typed{position:absolute;left:9cqw;right:9cqw;top:9cqh;font-family:"Special Elite",monospace;font-size:3.6cqw;line-height:1.62;color:var(--pen);white-space:pre-wrap}
+.hl{position:absolute;left:8cqw;right:8cqw;bottom:13cqh;font-family:"Caveat",cursive;font-weight:700;font-size:7.4cqw;line-height:1.1}
+.hl mark{color:inherit;background:linear-gradient(100deg,transparent 0 1%,rgba(241,214,103,.85) 3% 96%,transparent 99%);padding:0 1.5cqw;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.stk{position:absolute;filter:drop-shadow(0 .6cqw .6cqw rgba(0,0,0,.3))}
+.pn{position:absolute;bottom:4.5cqh;font-family:"Caveat",cursive;font-size:4cqw;color:var(--pen-soft)}
+.l .pn,.lc .pn{left:9cqw}.r .pn,.rc .pn{right:9cqw}
+.title{position:absolute;left:0;right:0;top:30cqh;text-align:center}
+.title h2{font-family:"Fraunces",serif;font-weight:500;font-size:11cqw;letter-spacing:-.02em;line-height:1}
+.title p{font-family:"Special Elite",monospace;font-size:3.2cqw;color:var(--pen-soft);margin-top:3cqw}
+.owner{position:absolute;left:12cqw;right:12cqw;top:34cqh;font-family:"Caveat",cursive;font-size:7cqw;line-height:1.2;text-align:center;color:var(--pen)}
+.owner small{display:block;font-family:"Special Elite",monospace;font-size:2.8cqw;color:var(--pen-soft);margin-bottom:2cqw}
+.go{position:absolute;left:12cqw;right:12cqw;top:58cqh;text-align:center;font-family:"Special Elite",monospace;font-size:3.2cqw;color:var(--pen)}
+.go a{color:var(--pen);text-underline-offset:.8cqw}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+#assets{display:none}
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true"></div>
+<header class="top">
+  <span class="word">Diarium</span><span class="sub">Mika's week · Italy by train · Jun 8–14, 2026</span>
+  <a class="next-page" href="desk/" id="next-page">Page 2 →</a>
+</header>
+
+<main class="stage" id="stage">
+  <div class="book" id="book">
+    <img class="spreadimg" src="{{IMG:spread.jpg}}" alt="">
+    <div class="pgbox l static" id="L"></div>
+    <div class="pgbox r static" id="R"></div>
+    <div class="turn" id="turn"></div>
+    <button class="hot l" id="hotL" aria-label="Previous page" tabindex="-1"></button>
+    <button class="hot r" id="hotR" aria-label="Next page" tabindex="-1"></button>
+    <div class="cover" id="cover" role="button" tabindex="0" aria-label="Open the book">
+      <div class="front"></div><div class="back"></div>
+      <span class="edge-r"></span><span class="edge-b"></span>
+    </div>
+  </div>
+</main>
+<p class="hint" id="hint">Click the book to open it</p>
+<nav class="bar" aria-label="Pages">
+  <button id="prev" aria-label="Previous page">‹</button>
+  <span class="pos" id="pos" aria-live="polite"></span>
+  <button id="next" aria-label="Next page">›</button>
+  <button id="close">Close</button>
+  <button id="snd" aria-pressed="true">Sound on</button>
+</nav>
+
+<div id="assets" aria-hidden="true">
+  <img data-k="milan" src="{{IMG:milan-galleria.jpg}}" alt=""><img data-k="como" src="{{IMG:como-ferry.jpg}}" alt="">
+  <img data-k="dolo" src="{{IMG:dolo-sign.jpg}}" alt=""><img data-k="rifugio" src="{{IMG:dolo-trecime.jpg}}" alt="">
+  <img data-k="vernazza" src="{{IMG:ct-vernazza.jpg}}" alt=""><img data-k="manarola" src="{{IMG:ct-manarola.jpg}}" alt="">
+  <img data-k="train" src="{{IMG:train-home.jpg}}" alt="">
+  <img data-k="firsttime" src="{{IMG:firsttime.png}}" alt=""><img data-k="moon" src="{{IMG:moon.png}}" alt="">
+  <img data-k="tape" src="{{IMG:tape.png}}" alt=""><img data-k="ticket" src="{{IMG:ticket.png}}" alt="">
+</div>
+
+<script>
+{
+const SND={page:"{{SND:page_turn.mp3}}",close:"{{SND:book_close.mp3}}"};
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const IMG={};document.querySelectorAll("#assets img").forEach(i=>IMG[i.dataset.k]=i.src);
+
+/* ---------- the week (persona Mika, fictional; photos Wikimedia Commons) ---------- */
+const DAYS=[
+ {d:"Mon, Jun 8",k:"CITY · MILAN",ph:"milan",cap:"Milan",t:"Ten minutes between trains. Coffee standing up at the bar, and that glass roof in the Galleria. Milan, you were quick.",hl:"Coffee standing up, glass roof above.",stk:["ticket",30,64,-8]},
+ {d:"Tue, Jun 9",k:"LAKE · LAKE COMO",ph:"como",cap:"Lake Como",t:"Ferry from Varenna to Bellagio. The water is so green it looks fake.",hl:"Water so green it looks fake."},
+ {d:"Wed, Jun 10",k:"HIKING · DOLOMITES",ph:"dolo",cap:"Tre Cime",t:"We started at six, before the buses. Fog sat in the valley and the three peaks came out of it one by one, like someone switching on lights. I didn't talk for two hours. At the rifugio a man gave me half his apple strudel because I looked like I needed it. I did.",hl:"I have never felt so light."},
+ {d:"Thu, Jun 11",k:"HIKING · RIFUGIO AURONZO",ph:"rifugio",cap:"Rifugio",t:"Rifugio soup, a wool blanket, nine hours of sleep.",hl:"Nine hours of sleep."},
+ {d:"Fri, Jun 12",k:"SEA · VERNAZZA",ph:"vernazza",cap:"Vernazza",t:"First swim off the rocks. Cold, then perfect. Focaccia with salt on my fingers.",hl:"First swim off the rocks.",stk:["firsttime",26,62,-12]},
+ {d:"Sat, Jun 13",k:"SEA · MANAROLA",ph:"manarola",cap:"Manarola",t:"Cliff path. Sunset. Quiet.",hl:"Sunset. Quiet.",stk:["moon",20,66,-8]},
+ {d:"Sun, Jun 14",k:"TRAIN · HOME",ph:"train",cap:"Train home",t:"Seven hours to Berlin. Finally time to write it all down.",hl:"Time to write it all down.",stk:["tape",30,64,6]}
+];
+/* page n: 0 = owner page, 1 = title, then two pages per day, then the last two */
+function pageContent(n){
+  const c=el("div","content");
+  if(n===0){const o=el("div","owner");o.append(el("small",null,"This diary belongs to"),document.createTextNode("Mika"));c.append(o);}
+  else if(n===1){const t=el("div","title");t.append(el("h2",null,"Week 24"),el("p",null,"Italy by train · Jun 8–14, 2026"));c.append(t);}
+  else if(n<2+DAYS.length*2){const d=DAYS[Math.floor((n-2)/2)];
+    if(n%2===0){c.append(el("div","date",d.d),el("div","kind",d.k));
+      const f=el("figure","ph");f.style.cssText="left:12cqw;top:27cqh;width:62cqw;transform:rotate(-2.2deg)";const i=el("img");i.src=IMG[d.ph];i.alt="Photo: "+d.cap;f.append(i,el("span",null,d.cap));c.append(f);
+      if(d.stk){const s=el("img","stk");s.src=IMG[d.stk[0]];s.alt="";s.style.cssText=`width:${d.stk[1]}cqw;left:${d.stk[2]}cqw;top:72cqh;transform:rotate(${d.stk[3]}deg)`;c.append(s);}}
+    else{c.append(el("div","typed",d.t));const h=el("p","hl");h.append(el("mark",null,d.hl));c.append(h);}}
+  else if(n===2+DAYS.length*2){const o=el("div","owner");o.append(el("small",null,"Sunday evening"),document.createTextNode("Back home. Not bad for a week with almost no time."));c.append(o);}
+  else{const g=el("div","go");g.append(document.createTextNode("Tomorrow is a new page."),el("br"),el("br"));const a=el("a",null,"Write today →");a.href="desk/";g.append(a);c.append(g);}
+  const num=n+1;c.append(el("span","pn",String(num)));
+  return c;
+}
+const PAGES=2+DAYS.length*2+2;           // always even: left, right, left, right…
+const SPREADS=PAGES/2;
+let spread=0,busy=false,sound=true;
+
+/* ---------- sound ---------- */
+let AC=null;const BUF={};
+async function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  await Promise.all(Object.entries(SND).map(async([k,s])=>{try{BUF[k]=await AC.decodeAudioData(await (await fetch(s)).arrayBuffer());}catch(e){}}));}
+function play(k,o={}){if(!sound||!AC||!BUF[k])return;if(AC.state==="suspended")AC.resume();const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF[k];s.playbackRate.value=o.rate||1;g.gain.value=o.gain??.8;s.connect(g).connect(AC.destination);s.start(0,0);}
+addEventListener("pointerdown",initAudio,{once:true});addEventListener("keydown",initAudio,{once:true});
+
+/* ---------- static pages ---------- */
+function fill(box,n){box.replaceChildren(pageContent(n));box.classList.add(n%2===0?"lc":"rc");}
+function showSpread(){fill($("#L"),spread*2);fill($("#R"),spread*2+1);$("#pos").textContent=`${spread*2+1}–${spread*2+2} of ${PAGES}`;$("#prev").disabled=spread===0;$("#next").disabled=spread===SPREADS-1;}
+
+/* ---------- page curl ----------
+   Right page is W×H with its origin top-left. The reader drags the bottom-right corner C to M.
+   The fold is the perpendicular bisector of C–M. The part of the page beyond the fold is mirrored
+   across it: that mirror is the back of the sheet (the next left page), placed with its
+   bottom-left corner at M and rotated by twice the angle of C–M. */
+let T=null;
+function setupTurn(dir){
+  const r=$("#R").getBoundingClientRect(),b=$("#book").getBoundingClientRect();
+  const W=r.width,H=r.height,ox=r.left-b.left,oy=r.top-b.top,EX=W*1.2;   // EX: room for the sheet to swing into
+  const t=$("#turn");t.replaceChildren();
+  const box=(x,y,w,h)=>{const d=el("div");d.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;return d;};
+  const wrap=()=>box(ox-EX,oy-EX,W+EX*2,H+EX*2);
+  const page=(n,cls)=>{const p=box(EX,EX,W,H);p.className=cls;p.style.containerType="size";p.style.overflow="hidden";p.append(pageContent(n));return p;};
+  // forward: the sheet carries the current right page (front) and the next left page (back), and uncovers the next right page.
+  // backward: the same, played in reverse from one spread earlier.
+  const sheetFront=dir>0?spread*2+1:spread*2-1, sheetBack=dir>0?spread*2+2:spread*2, under=dir>0?spread*2+3:spread*2+1;
+  // the page uncovered beyond the fold, printed on the photographed paper, with the sheet's shadow on it
+  const underWrap=wrap(),underPg=page(under,"ink"),shadow=el("div","shade");underPg.append(shadow);underWrap.append(underPg);
+  // the part of the sheet still lying flat: same photographed paper, only its ink
+  const frontWrap=wrap(),front=page(sheetFront,"ink"),frontShade=el("div","shade");front.append(frontShade);frontWrap.append(front);
+  // the lifted back of the sheet, on the paper texture
+  const flapOuter=box(0,0,0,0);flapOuter.style.filter="drop-shadow(0 0 14px rgba(40,25,10,.35))";
+  const flapWrap=wrap(),flap=box(0,0,W,H);flap.className="paper";flap.style.containerType="size";flap.style.overflow="hidden";flap.style.transformOrigin="0 100%";
+  const flapShade=el("div","shade");flap.append(pageContent(sheetBack),flapShade);flapWrap.append(flap);flapOuter.append(flapWrap);
+  t.append(underWrap,frontWrap,flapOuter);$("#R").style.visibility="hidden";
+  T={W,H,EX,underWrap,frontWrap,flapWrap,flap,shadowLayer:shadow,flapShade,frontShade,dir};
+}
+function curl(mx,my){
+  const {W,H,EX}=T;
+  // keep the sheet attached at the spine: the corner can't be further than W from the spine bottom, or the diagonal from the spine top
+  let dx=mx-0,dy=my-H,dd=Math.hypot(dx,dy);if(dd>W){mx=dx*W/dd;my=H+dy*W/dd;}
+  dx=mx;dy=my;const diag=Math.hypot(W,H);dd=Math.hypot(dx,dy);if(dd>diag){mx=dx*diag/dd;my=dy*diag/dd;}
+  const cx=W,cy=H;let vx=cx-mx,vy=cy-my;if(Math.hypot(vx,vy)<0.5){vx=0.5;vy=0;}
+  const ang=Math.atan2(vy,vx);const bx=(cx+mx)/2,by=(cy+my)/2;const nx=Math.cos(ang),ny=Math.sin(ang);const px=-ny,py=nx;const L=4000;
+  // half-plane on the spine side of the fold (where the kept page and the flap are), in wrapper coordinates
+  const P=(x,y)=>`${x+EX}px ${y+EX}px`;
+  const keep=`polygon(${P(bx+px*L,by+py*L)},${P(bx-px*L,by-py*L)},${P(bx-px*L-nx*L,by-py*L-ny*L)},${P(bx+px*L-nx*L,by+py*L-ny*L)})`;
+  const away=`polygon(${P(bx+px*L,by+py*L)},${P(bx-px*L,by-py*L)},${P(bx-px*L+nx*L,by-py*L+ny*L)},${P(bx+px*L+nx*L,by+py*L+ny*L)})`;
+  T.frontWrap.style.clipPath=keep;T.flapWrap.style.clipPath=keep;T.underWrap.style.clipPath=away;
+  T.flap.style.left=(EX+mx)+"px";T.flap.style.top=(EX+my-H)+"px";T.flap.style.transform=`rotate(${2*ang}rad)`;
+  // shading: darker where the paper bends, light catching the curl, and the sheet's shadow on the page below
+  const deg=ang*180/Math.PI;const fold=Math.hypot(cx-mx,cy-my)/2;const soft=Math.min(60,fold*.6+8);
+  const place=(e,x,y,rot)=>{e.style.transform=`translate(${x}px,${y}px) rotate(${rot}deg) translate(-1500px,-1500px)`;};
+  place(T.shadowLayer,bx,by,deg);T.shadowLayer.style.background=`linear-gradient(90deg,transparent 1500px,rgba(30,18,6,.42) 1500px,rgba(30,18,6,0) ${1500+soft*1.6}px)`;
+  place(T.frontShade,bx,by,deg);T.frontShade.style.background=`linear-gradient(90deg,transparent ${1500-soft}px,rgba(60,40,15,.16) 1500px,transparent 1500px)`;
+  // flap shade in the flap's own (rotated) frame: the fold sits at distance `fold` from the flap's bottom-left corner along its x axis
+  const fx=fold*Math.cos(ang),fy=H-fold*Math.sin(ang); T.flapShade.style.transform=`translate(${fx}px,${fy}px) rotate(${-deg}deg) translate(-1500px,-1500px)`;
+  T.flapShade.style.background=`linear-gradient(90deg,transparent ${1500-soft*1.4}px,rgba(255,250,235,.25) ${1500-soft*.6}px,rgba(70,45,20,.28) 1500px,transparent 1500px)`;
+}
+function anim(from,to,ms,done){const t0=performance.now();const W=T.W,H=T.H;
+  const step=now=>{let k=Math.min(1,(now-t0)/ms);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    const x=from[0]+(to[0]-from[0])*e,y=from[1]+(to[1]-from[1])*e-Math.sin(Math.PI*e)*H*.16;curl(x,y);
+    if(k<1)requestAnimationFrame(step);else done&&done();};requestAnimationFrame(step);}
+function finish(){$("#turn").replaceChildren();$("#R").style.visibility="";T=null;busy=false;}
+function turnNext(fromDrag){
+  if(busy||spread>=SPREADS-1)return;busy=true;play("page",{gain:.7,rate:.95+Math.random()*.1});
+  if(!fromDrag){setupTurn(1);}
+  const s=fromDrag||[T.W-1,T.H-1];
+  anim(s,[-T.W,T.H],760,()=>{spread++;showSpread();finish();});
+}
+function turnPrev(){
+  if(busy||spread===0)return;busy=true;play("page",{gain:.7,rate:.9+Math.random()*.1});
+  setupTurn(-1);fill($("#L"),spread*2-2);                    // under the sheet on the left: the previous left page
+  curl(-T.W,T.H);anim([-T.W,T.H],[T.W-1,T.H-1],760,()=>{spread--;showSpread();finish();});
+}
+// drag the right page by its corner
+$("#hotR").addEventListener("pointerdown",ev=>{
+  if(busy||spread>=SPREADS-1||!document.body.classList.contains("open"))return;ev.preventDefault();
+  const r=$("#R").getBoundingClientRect();let moved=false;setupTurn(1);busy=true;
+  const pos=e=>[e.clientX-r.left,e.clientY-r.top];const start=pos(ev);
+  const mv=e=>{const p=pos(e);if(!moved&&Math.hypot(p[0]-start[0],p[1]-start[1])>4){moved=true;}if(moved)curl(Math.min(p[0],T.W-1),Math.min(p[1],T.H-1));};
+  const up=e=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);const p=pos(e);
+    if(!moved){busy=false;finish();turnNext();return;}
+    if(p[0]<T.W*.55){busy=false;busy=true;play("page",{gain:.6});anim([Math.min(p[0],T.W-1),Math.min(p[1],T.H-1)],[-T.W,T.H],520,()=>{spread++;showSpread();finish();});}
+    else anim([Math.min(p[0],T.W-1),Math.min(p[1],T.H-1)],[T.W-1,T.H-1],320,()=>{showSpread();finish();});};
+  addEventListener("pointermove",mv);addEventListener("pointerup",up);
+});
+$("#hotL").addEventListener("click",turnPrev);
+$("#next").addEventListener("click",()=>turnNext());$("#prev").addEventListener("click",turnPrev);
+
+/* ---------- open and close ---------- */
+function openBook(){if(document.body.classList.contains("open"))return;initAudio().then(()=>play("close",{gain:.5,rate:.85}));document.body.classList.add("open");$("#cover").setAttribute("aria-label","Book is open");}
+function closeBook(){if(busy)return;spread=0;showSpread();document.body.classList.remove("open");play("close",{gain:.6});setTimeout(()=>$("#cover").focus(),1100);}
+$("#cover").addEventListener("click",openBook);$("#cover").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBook();}});
+$("#close").addEventListener("click",closeBook);
+$("#snd").addEventListener("click",()=>{sound=!sound;$("#snd").setAttribute("aria-pressed",sound);$("#snd").textContent=sound?"Sound on":"Sound off";});
+addEventListener("keydown",e=>{if(!document.body.classList.contains("open")){if(e.key==="ArrowRight"){openBook();}return;}
+  if(e.key==="ArrowRight")turnNext();else if(e.key==="ArrowLeft")turnPrev();else if(e.key==="Escape")closeBook();});
+
+/* ---------- size: as large as the window allows ---------- */
+function size(){const bw=Math.min(innerWidth*.9,(innerHeight-150)*1.5,1500);document.documentElement.style.setProperty("--bw",bw+"px");}
+addEventListener("resize",size);size();showSpread();
+}
+</script>
+</body>
+</html>
