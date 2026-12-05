@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#140c07">
+<title>Diarium · design add-on</title>
+<style>
+/* MODE: persuade, three slides after the pitch
+   IDEA: the deck is made of the same things as the product: a dark room, leather, paper, gold
+   SIGNATURE: the deck's own controls are Diarium's leather bar (shared menubar.css)
+   DELIBERATELY NOT: white slides, bullet lists, logo strip, gradient hero */
+@font-face{font-family:"Fraunces";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/fraunces-var.woff2}}) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:"Caveat";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/caveat-var.woff2}}) format("woff2");font-weight:400 700;font-display:block}
+@font-face{font-family:"Special Elite";src:url({{FONT:/Users/marty/.claude/skills/martin-uix/assets/fonts/special-elite-400.woff2}}) format("woff2");font-weight:400;font-display:block}
+:root{--room:#140c07;--cream:#f3e9d2;--muted:#b9a88c;--gold:#d9a86a;--ink:#2b2118;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{overflow:hidden;background:radial-gradient(90% 70% at 50% 40%,#2a1a0e,var(--room) 75%);color:var(--cream);font:17px/1.5 "Fraunces",Georgia,serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--gold);color:var(--ink)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* a fixed 1600×900 stage, scaled to the window */
+.stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:50% 50%}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .6s ease}
+.kick{font-family:"Special Elite",monospace;font-size:17px;letter-spacing:.04em;color:var(--gold)}
+h1{font-weight:500;font-size:84px;line-height:.98;letter-spacing:-.025em;font-variation-settings:"opsz" 144}
+h1 em{font-style:italic;font-weight:400;color:var(--gold)}
+p{max-width:30ch;color:var(--muted);font-size:24px;line-height:1.4}
+p b{color:var(--cream);font-weight:500}
+.hand{font-family:"Caveat",cursive;font-size:38px;line-height:1.05;color:var(--gold);transform:rotate(-3deg)}
+.shot{position:absolute;overflow:hidden;border-radius:6px;box-shadow:0 40px 80px -30px #000,0 0 0 1px rgba(243,233,210,.06)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.cap{font-family:"Special Elite",monospace;font-size:16px;color:var(--muted);margin-top:14px}
+.cap b{color:var(--cream);font-weight:400}
+
+/* 1 · material */
+.s1 .text{position:absolute;left:96px;top:120px;width:520px;display:grid;gap:30px}
+.s1 .shot{right:0;top:96px;width:1010px;border-radius:0;box-shadow:none;--f:linear-gradient(90deg,transparent,#000 20%),linear-gradient(transparent,#000 8%,#000 88%,transparent);-webkit-mask:var(--f);-webkit-mask-composite:source-in;mask:var(--f);mask-composite:intersect}
+.s1 .shot img{height:auto}
+.mats{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:"Special Elite",monospace;font-size:18px;color:var(--cream)}
+.mats span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:9px;vertical-align:-1px;background:var(--c);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 1px 2px #000}
+.s1 .hand{margin-top:6px}
+
+/* 2 · one bar, two materials */
+.s2 .text{position:absolute;left:96px;top:120px;width:560px;display:grid;gap:30px}
+.bars{position:absolute;right:96px;top:170px;width:760px;display:grid;gap:44px;justify-items:center}
+.bars figure{display:grid;justify-items:center}
+.bars .mb{font-size:9.5px;pointer-events:none}
+.bars figure{gap:6px}
+.rules{list-style:none;display:grid;gap:20px;margin-top:6px}
+.rules li{font-size:22px;line-height:1.35;color:var(--muted);max-width:34ch}
+.rules li b{display:block;color:var(--cream);font-weight:500;font-size:24px}
+
+/* 3 · close */
+.s3 .text{position:absolute;left:96px;right:96px;top:84px;display:flex;justify-content:space-between;align-items:end}
+.s3 .shot.a{left:96px;top:300px;width:690px;height:388px}
+.s3 .shot.b{right:96px;top:300px;width:690px;height:388px}
+.s3 .figcap{position:absolute;top:706px;width:690px}
+.s3 .figcap.a{left:96px}.s3 .figcap.b{right:96px}
+.url{font-family:"Special Elite",monospace;font-size:22px;color:var(--cream);text-decoration:none;border-bottom:1px solid var(--gold);padding-bottom:2px}
+.url:hover{color:var(--gold)}
+.s3 .hand{font-size:44px;text-align:right}
+
+/* deck controls: Diarium's own leather bar */
+{{MENUBAR_CSS}}
+.dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5}
+.dock .mb{font-size:6px}
+@media(prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}}
+@media print{
+  @page{size:1600px 900px;margin:0}
+  body{overflow:visible;background:var(--room)}
+  .stage{position:relative;left:0;top:0;transform:none;height:auto}
+  .slide{position:relative;height:900px;opacity:1;visibility:visible;break-after:page;background:var(--room)}
+  .dock{display:none}
+}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+
+<section class="slide s1 on" aria-label="Slide 1: material">
+  <div class="text">
+    <div class="kick">Diarium · design notes 1/3</div>
+    <h1>Built from things you can <em>touch.</em></h1>
+    <p>No UI kit. The <b>materials came first</b>: they set the colours, the type and even the buttons.</p>
+    <div class="mats">
+      <span style="--c:#2e4a37">leather</span><span style="--c:#b4573b">cloth</span><span style="--c:#26344f">canvas</span>
+      <span style="--c:#c7a24f">kraft</span><span style="--c:#efe3c6">paper</span><span style="--c:#383b40">metal</span>
+    </div>
+    <div class="hand">“a bit old, less perfection,<br>more harmony”</div>
+  </div>
+  <div class="shot"><img src="{{IMG:open.jpg}}" alt="The Italy diary open at June 10: taped photos of the Tre Cime, a pressed edelweiss, a rifugio receipt and handwritten text"></div>
+</section>
+
+<section class="slide s2" aria-label="Slide 2: one bar, two materials">
+  <div class="text">
+    <div class="kick">Diarium · design notes 2/3</div>
+    <h1>One bar. <em>Two materials.</em></h1>
+    <ul class="rules">
+      <li><b>Pressed, not printed.</b>Every control is a pocket in the material with a rimmed key inside.</li>
+      <li><b>Leather for books, metal for the machine.</b>Same construction, one shared stylesheet.</li>
+      <li><b>Only what makes sense now.</b>Page keys appear when the book opens; where you are glows.</li>
+    </ul>
+  </div>
+  <div class="bars" aria-hidden="true">
+    <figure><div class="mb kuze"><span class="mb-seam"></span><span class="mb-key"><span class="mb-cap"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></span><span class="mb-key mb-readout" aria-current="true"><span class="mb-cap"><span class="mb-count"><b>7 – 8</b><i>/ 18</i></span></span></span><span class="mb-key"><span class="mb-cap"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></span><span class="mb-key"><span class="mb-cap"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></span></span><span class="mb-rule"></span><span class="mb-group"><span class="mb-key mb-tab"><span class="mb-cap"><svg viewBox="0 0 24 24"><path d="M3 20.5h18"/><rect x="4.5" y="6" width="3.5" height="14.5" rx=".6"/><rect x="8" y="3.5" width="4" height="17" rx=".6"/><path d="M13.7 7.7l3.3-1 3.6 12.8-3.3 1z"/></svg></span></span><span class="mb-key mb-tab"><span class="mb-cap"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.3" cy="10" r="2.3"/><circle cx="15.7" cy="10" r="2.3"/><path d="M8.3 12.3h7.4M3 15.2h18M7.5 15.2v4.3M12 15.2v4.3M16.5 15.2v4.3"/></svg></span></span></span></div><figcaption class="cap"><b>open diary</b> · leather</figcaption></figure>
+    <figure><div class="mb kuze"><span class="mb-seam"></span><span class="mb-group"><span class="mb-key mb-tab" aria-current="page"><span class="mb-cap"><svg viewBox="0 0 24 24"><path d="M3 20.5h18"/><rect x="4.5" y="6" width="3.5" height="14.5" rx=".6"/><rect x="8" y="3.5" width="4" height="17" rx=".6"/><path d="M13.7 7.7l3.3-1 3.6 12.8-3.3 1z"/></svg><span class="mb-label">Bookshelf</span></span></span><span class="mb-key mb-tab"><span class="mb-cap"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.3" cy="10" r="2.3"/><circle cx="15.7" cy="10" r="2.3"/><path d="M8.3 12.3h7.4M3 15.2h18M7.5 15.2v4.3M12 15.2v4.3M16.5 15.2v4.3"/></svg></span></span></span></div><figcaption class="cap"><b>bookshelf</b> · leather</figcaption></figure>
+    <figure><div class="mb kov"><span class="mb-seam"></span><span class="mb-group"><span class="mb-key mb-wide" aria-pressed="true"><span class="mb-cap"><span class="mb-label">Story</span></span></span><span class="mb-key mb-wide"><span class="mb-cap"><span class="mb-label">Radio</span></span></span><span class="mb-key mb-wide"><span class="mb-cap"><span class="mb-label">Mika</span></span></span></span><span class="mb-rule"></span><span class="mb-group"><span class="mb-key mb-tab"><span class="mb-cap"><svg viewBox="0 0 24 24"><path d="M3 20.5h18"/><rect x="4.5" y="6" width="3.5" height="14.5" rx=".6"/><rect x="8" y="3.5" width="4" height="17" rx=".6"/><path d="M13.7 7.7l3.3-1 3.6 12.8-3.3 1z"/></svg></span></span><span class="mb-key mb-tab" aria-current="page"><span class="mb-cap"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.3" cy="10" r="2.3"/><circle cx="15.7" cy="10" r="2.3"/><path d="M8.3 12.3h7.4M3 15.2h18M7.5 15.2v4.3M12 15.2v4.3M16.5 15.2v4.3"/></svg><span class="mb-label">Recorder</span></span></span></span></div><figcaption class="cap"><b>tape recorder</b> · metal</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide s3" aria-label="Slide 3: your week, bound">
+  <div class="text">
+    <div>
+      <div class="kick">Diarium · design notes 3/3</div>
+      <h1 style="margin-top:22px">Your week, <em>bound.</em></h1>
+    </div>
+    <div class="hand">try it ↓<br><a class="url" href="https://diarium-61d.pages.dev" style="font-family:'Special Elite',monospace">diarium-61d.pages.dev</a></div>
+  </div>
+  <div class="shot a"><img src="{{IMG:shelf.jpg}}" alt="The bookshelf with four diaries among other books"></div>
+  <div class="figcap a cap"><b>Every week becomes a book.</b> Its thickness is the data.</div>
+  <div class="shot b"><img src="{{IMG:recorder.jpg}}" alt="The tape recorder with the Italy cassette and the metal voice bar"></div>
+  <div class="figcap b cap"><b>Sound is a material.</b> Your week, told back on tape.</div>
+</section>
+
+</main>
+
+<div class="dock">
+<nav class="mb kuze" aria-label="Slides">
+  <span class="mb-seam" aria-hidden="true"></span>
+  <button class="mb-key" id="prev" aria-label="Previous slide"><span class="mb-cap"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></button>
+  <div class="mb-key mb-readout" aria-current="true"><span class="mb-cap"><span class="mb-count" id="pos" aria-live="polite"></span></span></div>
+  <button class="mb-key" id="next" aria-label="Next slide"><span class="mb-cap"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+</nav>
+</div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll(".slide")], stage = document.getElementById("stage");
+  const pos = document.getElementById("pos"), prev = document.getElementById("prev"), next = document.getElementById("next");
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  const fit = () => stage.style.setProperty("--k", Math.min(innerWidth / 1600, (innerHeight - 70) / 900));
+  const show = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => { s.classList.toggle("on", k === i); s.inert = k !== i; });
+    pos.innerHTML = `<b>${i + 1}</b><i>/ ${slides.length}</i>`;
+    prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+    history.replaceState(null, "", "#" + (i + 1));
+  };
+  prev.onclick = () => show(i - 1); next.onclick = () => show(i + 1);
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === "Home") show(0); if (e.key === "End") show(slides.length - 1);
+  });
+  addEventListener("hashchange", () => { const n = (parseInt(location.hash.slice(1), 10) || 1) - 1; if (n !== i) show(n); });
+  addEventListener("resize", fit); fit(); show(i);
+})();
+</script>
+</body>
+</html>

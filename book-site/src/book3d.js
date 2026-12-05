@@ -689,7 +689,7 @@ function play(k, o = {}) {
 
 /* ---------- controls ---------- */
 function updateUI() {
-  const s = leftCount; $("#pos").innerHTML = `${2 * s + 1}–${2 * s + 2} <small>/ ${PAGES}</small>`; $("#pos").setAttribute("aria-label", `Pages ${2 * s + 1} and ${2 * s + 2} of ${PAGES}`);
+  const s = leftCount; $("#pos").innerHTML = `<b>${2 * s + 1} – ${2 * s + 2}</b><i>/ ${PAGES}</i>`; $("#pos").setAttribute("aria-label", `Pages ${2 * s + 1} and ${2 * s + 2} of ${PAGES}`);
   $("#prev").disabled = s === 0 || state !== "open"; $("#next").disabled = s === N || state !== "open";
 }
 $("#openbtn").addEventListener("click", openBook);

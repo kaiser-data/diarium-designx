@@ -16,6 +16,7 @@ FIRST = "italy"
 uri = lambda p: f"data:{MIME[p.suffix]};base64,{base64.b64encode(p.read_bytes()).decode()}"
 
 def inline_assets(html):
+    html = html.replace("{{MENUBAR_CSS}}", (HERE / "src" / "menubar.css").read_text())  # shared menu bars (leather / metal)
     def sub(m):
         kind, ref = m.groups()
         p = pathlib.Path(ref) if kind == "FONT" else HERE / "assets" / ref
