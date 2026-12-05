@@ -1,3 +1,145 @@
+# Handoff
+
+> Generated: 2026-12-05 17:55 CET
+> Project: DesignX Hackathon · Diarium (`/Users/marty/claude-projects/hackathons/2026/DesignX-hackathon`)
+> Session summary: the website became a real 3D diary (three.js), then a bookshelf with four diaries, handwritten scrapbook pages, and a page 2 tape recorder with ElevenLabs voices; it is deployed, zipped for submission and pushed to GitHub.
+
+## Goal
+
+Ship the DesignX hackathon submission: a design-led web demo of **Diarium**. It's a diary you speak, which becomes a real-looking book every week. The live demo, the upload zip, the 3-minute design pitch and the Q&A must all stay in sync. The team partner owns page 2 (the tape recorder design) and will update it and commit it himself.
+
+## Current State
+
+**Working (verified with Playwright screenshots and tests, deployed):**
+- Live: https://diarium-61d.pages.dev
+  - `/`: Italy 3D book
+  - `/b/lisboa/`, `/b/iceland/`, `/b/berlin/`: the other diaries
+  - `/shelf/`: the bookshelf
+  - `/recorder/`: page 2
+  - `/desk/`: the older "write today" app with live ElevenLabs speech to text
+  - Last deploy 17:40, `c189c5c8`.
+- **3D book:** open, close (riffles back first), page turns computed every frame (no stretch, corner leads, sag, flop, settle), drag to turn, stacks follow the reading position. About 60 fps idle on an M2.
+- **Pages:** handwritten Caveat in blue ink, taped photos, tickets and receipts drawn in code, 27 WebP stickers, passport stamps, doodles.
+- **Bookshelf:** hover pulls a diary out, click takes it out and opens its page.
+- **Recorder:**
+  - each cassette is a diary; ▶Ⅱ plays a pre-generated ElevenLabs summary over a place sound bed
+  - three voices: Story, Radio, Mika
+  - REC records from the mic (MediaRecorder, in memory only); DELETE erases
+- **UI:** no heading anywhere; one bottom bar per page; the brand is the book cover in the middle.
+- **Submission:**
+  - zip: `Diarium-DesignX-2026.zip` (17 MB, site + README + PITCH + QA, git-ignored)
+  - pitch: `PITCH.md` (design focus, 370 words)
+  - Q&A: `QA.md` (keywords, principles, tools, how it works, generation process)
+- **GitHub:** https://github.com/kaiser-data/diarium-designx (public), last commit `dd83187`. Everything is tracked except the zips and `.env`.
+
+**Open / not done:**
+- **Partner's improved recorder:** the user said the partner improved it, but no new file exists yet. The only version is `page2-design/Type Recorder/Type-Recorder.html` (16:55).
+- **Partner access:** the partner has no GitHub write access yet. His username is needed (`gh api -X PUT repos/kaiser-data/diarium-designx/collaborators/<user>`, confirm with the user first).
+- **Mac app** `desktop/mac/Diarium.app` still bundles an old offline copy.
+- **Phones:** work, but the open book is small there (desktop-first was decided).
+
+## Files in Play
+
+| File | Why It Matters |
+|------|---------------|
+| `book-site/build.py` | Builds every page into `book-site/dist/` and copies to `desktop/site/` (keeps `desk/`). Also patches the partner's recorder (`build_recorder()`). |
+| `book-site/src/book3d.js` | The 3D book viewer for any diary: geometry, page physics, canvas page drawing, controls. |
+| `book-site/src/book3d.src.html` | Viewer template: bottom bar (pages, ×, bookshelf, microphone), placeholders `{{BOOK_ASSETS}}`, `{{BOOK_JS}}`, `{{ROOT}}`. |
+| `book-site/src/books/{italy,lisboa,iceland,berlin}.js` | One file per diary: cover style, `bulge` (thickness), `assets`, title and end pages, `days` with item layouts (x/w in % of page width, y in % of height). |
+| `book-site/src/covers.js` | Draws bindings, covers and spines (leather, cloth, kraft, elastic band). Shared by the viewer and the shelf. |
+| `book-site/src/shelf.js`, `shelf.src.html` | The bookshelf page. |
+| `book-site/src/recorder-tape.js`, `recorder-ui.html` | Diarium logic and UI added onto the partner's recorder. |
+| `page2-design/Type Recorder/Type-Recorder.html` | Partner's original design, kept unchanged. `page2-design/README.md` explains how he updates it. |
+| `book-assets/gen.sh`, `cut_stickers.py`, `gen_tape_audio.py` | Image generation (grok CLI), sticker cutting, ElevenLabs audio generation (reads the key from `.env`). |
+| `book-site/HANDOFF-3D.md` | The 3D brief plus the "Built" section explaining how to add a diary. |
+| `PITCH.md`, `QA.md` | Submission texts. |
+
+## What Has Been Tried (and Why It Failed)
+
+### `file://` links to folders
+- **What:** links like `shelf/` and `desk/`.
+- **Why it failed:** on `file://` a folder link shows a directory listing. Every link now points to `.../index.html`.
+
+### Drawing materials and covers at module load
+- **What:** reading leather and paper pixels and drawing cover text as soon as the script runs.
+- **Why it failed:** images aren't decoded and fonts aren't loaded yet. `materialCanvas(..., redraw=true)` and a redraw of covers and spines run after `img.decode()` and `document.fonts.load()`.
+
+### Screenshotting animations in real time
+- **What:** Playwright screenshots during a page turn.
+- **Why it failed:** each screenshot takes about 200 ms, so the turn is over. Freeze `performance.now` and `requestAnimationFrame` with an init script, then step the clock (`scratchpad/strip2.py` pattern).
+
+### Cutting stickers on a white background
+- **What:** removing white around generated stickers.
+- **Why it failed:** it removes the stickers' white borders too. Generate on solid green #00B140 and chroma-key with `cut_stickers.py`.
+
+### Swimsuit selfie prompt
+- **What:** a Vernazza selfie prompt mentioning a swimsuit.
+- **Why it failed:** Grok produced no image. A white linen shirt worked.
+
+### Stickers as PNG
+- **What:** sticker cutouts saved as PNG.
+- **Why it failed:** they added 3 MB. WebP is 375 KB for 27 stickers (`build.py` MIME supports `.webp`).
+
+### Image sequences for motion
+- **What:** generated frames for animation.
+- **Why it was ruled out:** generated frames flicker. All motion is computed live.
+
+## Current Best Theory
+
+The product is feature-complete for the demo. The remaining work is integration and polish:
+1. take in the partner's new recorder through the patch-based build (no hand edits to his file)
+2. keep the live site, zip, GitHub, pitch and Q&A in sync after every change
+
+## Next Steps
+
+1. **Partner's new recorder:** when it arrives, put it at `page2-design/Type Recorder/Type-Recorder.html` and run `python3 -I book-site/build.py`.
+   - If you see `recorder patch failed (Nx): <snippet>`, update that `rep(...)` call in `build_recorder()` to the new code. The hooks are `const library=[`, the key click handler, `advance()`, `exchange()`, the captions array, the display symbol map and `window.REC`.
+2. **Test the recorder:** run `cd desktop/site && python3 -m http.server 8765`, then `python3 -I /private/tmp/claude-501/s/660292392200/scratchpad/rectest.py`. Expect 8 steps and "no errors". The scratchpad may be cleared; the test opens `/recorder/`, clicks `.part.pause`, `.part.record` and `.part.lid` via JS and reads `REC.mode/elapsed/end` and `#tape-now`.
+3. **Deploy:** `cd desktop && npx -y wrangler pages deploy site --project-name diarium --branch main --commit-dirty=true`, then curl-check `/`, `/shelf/`, `/recorder/` and `/recorder/audio/italy-story.mp3`.
+4. **Rebuild the zip:** copy `desktop/site`, `README.txt`, `PITCH.md` and `QA.md` into a `Diarium/` folder and zip it as `Diarium-DesignX-2026.zip` (excluding `.DS_Store`).
+5. **Commit and push** with the attribution line (see below).
+6. **Optional, ask first:**
+   - refresh the Mac app (copy `desktop/site/index.html` into `Contents/Resources/`, then `codesign --force --deep -s -`)
+   - add the partner as a collaborator
+   - generate the summaries live from the Cloudflare function
+
+## Key Constraints
+
+- **User preferences:**
+  - Short replies with plain words. Show results with screenshots.
+  - Local HTML first. Only publish or deploy when asked; deploy is now standing practice for this project.
+- **Design:** decided by the user.
+  - No heading on any page. The brand is the book in the middle. One bottom bar holds everything.
+  - Hand-drawn generated icons (book = bookshelf, microphone = recorder). Close is an ×.
+  - No sound toggle ("people can mute themselves").
+  - All writing in the book is handwritten. Printed objects (tickets, receipts) may use Special Elite.
+  - Pages full: photos, tickets, stickers, receipts, washi tape.
+  - "A bit old, less perfection, more harmony."
+  - The pitch must be design-focused.
+- **Content:**
+  - Mika and friends are fictional and generated. Place photos come from Wikimedia Commons.
+  - No real business names on receipts (made-up names are used).
+  - The trading card is original; no Pokémon or other IP.
+- **Technical:**
+  - Each page is one self-contained HTML file, except the recorder audio in `recorder/audio/`.
+  - three.js r184 and esbuild come from `/Users/marty/claude-projects/products/github-stars-analyzer/node_modules`, via `NODE_PATH`.
+- **Secrets and voices:**
+  - Never print `.env`; read the key with regex `sk_[A-Za-z0-9]+`.
+  - Don't use the "Martin" professional ElevenLabs voice (the user's clone) without asking.
+- **Git:**
+  - The repo is public. Commit and push only when the user asks; they asked repeatedly this session.
+  - End commits with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- **Session note:** claude-mem paused saving near the usage limit, so this session's late work may be missing from memory. Trust this file and git log.
+
+## Memory Pointers
+
+- Searches worth re-running: `diarium 3D book three.js`, `diarium tape recorder elevenlabs`, `diarium bookshelf`.
+- Git history is the reliable record: `git log --oneline` (from `91a77b8` to `dd83187`).
+
+---
+
+# Project briefing (earlier, still valid where not superseded above)
+
 # Handoff: building "Journal"
 
 DesignX Hackathon, 5 Dec 2026. This file is for whoever builds the app (a developer or a coding agent). It says what to build, where the design lives, and which decisions are already made.
@@ -20,7 +162,7 @@ Destination (draft, from the pitch): we want young creatives (18–28) to feel s
 | Sound effects (ElevenLabs) | `presentation/sounds/` (record_button, cassette_insert, page_turn, typewriter, typewriter_ding, sticker, map_pin, book_close) |
 | **Clickable web prototype** | `prototype/journal.html` (self-contained, 2.3 MB; source `prototype/src/journal.src.html`, rebuild with `python3 -I prototype/build.py`). All 8 demo steps, scripted or live-mic typing, sounds, Story PNG export. |
 | **Desktop app "Diarium" (current lead)** | Live: https://diarium-61d.pages.dev (Cloudflare Pages project `diarium`; ElevenLabs key is the Pages secret `ELEVENLABS_API_KEY`; token function `desktop/functions/api/scribe-token.js`). Source `desktop/src/` (part html + app.v2.js + app.room.js, assembled into app.src.html), build `python3 -I desktop/build.py`, deploy `cd desktop && npx wrangler pages deploy site --project-name diarium --branch main`. Mac app `desktop/mac/Diarium.app` (Swift WKWebView, loads the live URL, bundled offline copy). Use case: Mika's week in Italy (Milan, Lake Como, Dolomites, Cinque Terre), quick capture on the road, Sunday writing, home recap. Photos: Wikimedia Commons, credits in `desktop/assets/credits.json`. |
-| **Website page 1: the book** | Live root https://diarium-61d.pages.dev (desk app moved to /desk/; page 2 comes from the partner, linked as "Page 2 →", currently pointing to desk/). Source `book-site/src/book.src.html`, assets `book-site/assets/` (generated with Grok Imagine), build `python3 -I book-site/build.py` (also copies to desktop/site/index.html), deploy as for the desk. |
+| **Website (3D diaries, shelf, recorder)** | Superseded: see the Handoff section at the top of this file. The old 2D page is still buildable with `python3 -I book-site/build.py --2d`. |
 | **Next: real 3D book (three.js)** | `book-site/HANDOFF-3D.md`: goal, assets, decisions, build plan, acceptance checks |
 | Book image passes | `book-assets/` (step1, step1b, step2, step2b, step3), prompts in `book-assets/steps.json`, generator `book-assets/gen.sh` (grok CLI), page `book-assets/process.html` (build_process.py) |
 | Image prompts | `prompts/prompts.json`, page `prompts/diarium-prompts.html` (artifact https://claude.ai/artifact/82TiBD54Nrd6pEbLqPV9gw), loop `prompts/generate.py` |
