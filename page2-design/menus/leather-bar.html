@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kožené menu · ukázka</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:grid;place-items:center;overflow:hidden;font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  background:
+    radial-gradient(38vmax 26vmax at 6% 18%,#8a5a2b99,transparent 70%),
+    radial-gradient(30vmax 22vmax at 30% 88%,#5a351866,transparent 70%),
+    radial-gradient(34vmax 24vmax at 82% 12%,#4a2c1466,transparent 70%),
+    radial-gradient(ellipse at 50% 50%,#2a1a0f,#120b07 75%);}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+svg.defs{position:absolute;width:0;height:0}
+
+/* Everything is sized in em, so the whole bar scales with one font-size. */
+.bar{position:relative;font-size:clamp(6px,1.52vw,16px);width:61em;height:11em;border-radius:5.5em;
+  display:flex;align-items:center;padding:0 2.3em 0 2.7em;
+  box-shadow:0 2.6em 3.4em -1em #000c,0 .9em 1.2em #0009,0 .15em .2em #000;}
+.skin{position:absolute;inset:0;border-radius:inherit;filter:url(#leather);
+  background:
+    radial-gradient(120% 90% at 30% 0%,#6b4325 0%,#4e2f19 38%,#371f10 78%,#27150a 100%);}
+/* Rolled edge: light catches the top, the underside falls into shadow. */
+.bar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  box-shadow:inset 0 .14em .1em #e0b78455,inset 0 .5em .7em #b9895a2e,inset 0 -.6em .8em #0009,inset 0 -.12em .12em #000a,inset .5em 0 .8em #0005,inset -.5em 0 .8em #0005}
+/* Warm lamp falling across the left side, as on the reference. */
+.bar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;mix-blend-mode:soft-light;
+  background:radial-gradient(60% 140% at 22% -10%,#ffd9a0aa,transparent 62%),linear-gradient(90deg,transparent 55%,#0006)}
+.stitch{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+
+.row{position:relative;z-index:3;display:flex;align-items:center;width:100%}
+button{appearance:none;border:0;padding:0;margin:0;font:inherit;color:inherit;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.key{position:relative;flex:none;width:5em;height:5em;display:grid;place-items:center;border-radius:50%;
+  box-shadow:0 .45em .6em -.05em #000b,0 .16em .22em #000c,0 0 0 .06em #1a0e07;
+  transition:transform .09s ease-out,box-shadow .09s ease-out}
+.key .skin{background:radial-gradient(95% 95% at 38% 22%,#7a4f2c 0%,#5b381f 34%,#3f2412 72%,#2a160a 100%)}
+.key::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1;pointer-events:none;
+  box-shadow:inset 0 .1em .08em #f1c99170,inset 0 .35em .4em #c7965f30,inset 0 -.35em .4em #000a,inset 0 -.07em .07em #000}
+.key:active,.key.down{transform:translateY(.14em);box-shadow:0 .16em .22em #000c,0 .05em .07em #000,0 0 0 .06em #1a0e07}
+.key:active::before,.key.down::before{box-shadow:inset 0 .3em .5em #000a,inset 0 -.2em .3em #c7965f22}
+.key:focus-visible{outline:.14em solid #f0c27a;outline-offset:.3em}
+.key:disabled{cursor:default}
+.key:disabled svg{opacity:.32}
+.square{width:7.2em;height:7.2em;border-radius:1.75em}
+.round{width:5em;height:5em}
+
+/* Debossed marks: dark edge above, light edge below, as if pressed into the hide. */
+.key svg{position:relative;z-index:2;width:46%;height:46%;fill:none;stroke:#dfba87;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 -.07em 0 #0009) drop-shadow(0 .07em 0 #ffe2b040);transition:stroke .2s}
+.round svg{width:42%;height:42%;stroke-width:2.1}
+.square svg{width:54%;height:54%;stroke-width:1.25}
+
+.count{flex:none;width:17.8em;text-align:center;white-space:nowrap;font-style:italic;font-size:1em;line-height:1;user-select:none}
+#count{display:inline-block;font-size:3.7em;letter-spacing:.04em;
+  background:linear-gradient(180deg,#f3d6a4 8%,#c99a5f 52%,#8f6233 96%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 -.02em 0 #000b) drop-shadow(0 .03em 0 #ffdca038)}
+.count small{font-size:.62em;letter-spacing:.02em}
+.count .turn{display:inline-block;animation:turn .26s ease-out}
+@keyframes turn{from{opacity:0;transform:translateY(.12em)}}
+
+.gap{flex:none;width:3.5em}
+.rule{flex:none;width:.14em;height:5.8em;margin:0 1.8em 0 2.2em;border-radius:1em;
+  background:linear-gradient(180deg,transparent,#c7965f 18%,#a8773f 82%,transparent);box-shadow:.1em 0 0 #0008,-.06em 0 0 #0005}
+
+/* Selected tab: polished brass rim with a warm glow underneath. */
+.square[aria-pressed="true"]{box-shadow:0 0 0 .13em #f2b765,0 0 0 .22em #7a4a17,0 0 1em .2em #f0a04a8c,0 0 2.6em .4em #d9822b40,0 .45em .6em -.05em #000b}
+.square[aria-pressed="true"] .skin{background:radial-gradient(95% 95% at 50% 26%,#b07a45 0%,#8a5a30 36%,#5c371b 76%,#3d220f 100%)}
+.square[aria-pressed="true"]::before{box-shadow:inset 0 0 0 .07em #ffd89a99,inset 0 .15em .6em #ffc87a66,inset 0 -.35em .5em #0008}
+.square[aria-pressed="true"] svg{stroke:#f6cf94}
+.square+.square{margin-left:1.7em}
+
+.note{position:fixed;left:0;right:0;bottom:4vh;text-align:center;color:#b89a78;font-style:italic;font-size:15px;letter-spacing:.02em;opacity:.8}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<svg class="defs" aria-hidden="true">
+  <!-- Pebbled leather: coarse cells for the grain, fine noise for pores, lit from the upper left. -->
+  <filter id="leather" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency=".5" numOctaves="2" seed="7" result="cells"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3" result="pores"/>
+    <feComposite in="cells" in2="pores" operator="arithmetic" k1="0" k2=".95" k3=".1" k4="0" result="height"/>
+    <feDiffuseLighting in="height" surfaceScale="1.15" diffuseConstant="1.2" lighting-color="#fff3e2" result="lit">
+      <feDistantLight azimuth="235" elevation="58"/>
+    </feDiffuseLighting>
+    <feBlend in="SourceGraphic" in2="lit" mode="multiply" result="skin"/>
+    <feSpecularLighting in="height" surfaceScale="1.2" specularConstant=".32" specularExponent="22" lighting-color="#ffd9a6" result="shine">
+      <feDistantLight azimuth="235" elevation="52"/>
+    </feSpecularLighting>
+    <feComposite in="shine" in2="skin" operator="arithmetic" k1="0" k2=".55" k3="1" k4="0"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+</svg>
+
+<nav class="bar" aria-label="Listování deníkem">
+  <span class="skin"></span>
+  <svg class="stitch" viewBox="0 0 976 176" preserveAspectRatio="none" aria-hidden="true">
+    <!-- pressed channel the thread sits in -->
+    <rect x="13" y="13" width="950" height="150" rx="75" fill="none" stroke="#0009" stroke-width="5"/>
+    <rect x="13" y="14.2" width="950" height="150" rx="75" fill="none" stroke="#e7bd8830" stroke-width="1"/>
+    <!-- thread: shadow, then the waxed strand -->
+    <rect x="13" y="14.4" width="950" height="150" rx="75" fill="none" stroke="#000a" stroke-width="2.6" stroke-dasharray="8.5 4.5" stroke-linecap="round"/>
+    <rect x="13" y="13" width="950" height="150" rx="75" fill="none" stroke="#d8b07a" stroke-width="2.1" stroke-dasharray="8.5 4.5" stroke-linecap="round"/>
+    <rect x="13" y="12.5" width="950" height="150" rx="75" fill="none" stroke="#fbe2b6" stroke-width=".7" stroke-dasharray="8.5 4.5" stroke-linecap="round" opacity=".7"/>
+  </svg>
+
+  <div class="row">
+    <button class="key round" id="prev" aria-label="Předchozí stránky">
+      <span class="skin"></span><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+    </button>
+    <div class="count" aria-live="polite"><span id="count"></span></div>
+    <button class="key round" id="next" aria-label="Další stránky">
+      <span class="skin"></span><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+    </button>
+    <span class="gap"></span>
+    <button class="key round" id="close" aria-label="Zavřít deník">
+      <span class="skin"></span><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+    </button>
+    <span class="rule" aria-hidden="true"></span>
+    <button class="key square" id="book" aria-pressed="true" aria-label="Deník">
+      <span class="skin"></span>
+      <svg viewBox="0 0 32 32"><path d="M8.2 6.6 20.6 4.4c1-.2 1.9.5 2 1.5l1.6 16.3c.1 1-.6 1.9-1.6 2L10.900 26"/><path d="M8.2 6.6c-1.200.3-2 1.400-1.800 2.600L8.300 24.700c.2 1.300 1.400 2.100 2.600 1.900"/><path d="M10.900 26.600c-1.300.200-2.500-.700-2.600-1.900-.200-1.300.700-2.400 2-2.600L22.700 20"/><path d="M12.300 8.500l7.300-1.200"/><path d="M12.200 25.900l.5 4 1.600-1.700 1.900 1.200-.5-4"/></svg>
+    </button>
+    <button class="key square" id="mic" aria-pressed="false" aria-label="Nahrávání">
+      <span class="skin"></span>
+      <svg viewBox="0 0 32 32"><rect x="12" y="4" width="8" height="14" rx="4"/><path d="M12.300 8.500h7.400M12.300 11.200h7.400M12.300 13.900h7.400" stroke-width=".7"/><path d="M8.500 15.500c0 4.200 3.300 7.500 7.500 7.500s7.500-3.300 7.500-7.500"/><path d="M16 23v4.500M11.500 28h9"/></svg>
+    </button>
+  </div>
+</nav>
+<p class="note" id="note">Ukázka · šipky listují, kniha a mikrofon se přepínají</p>
+
+<script>
+const TOTAL=18;
+let page=3;
+const count=document.getElementById('count'),note=document.getElementById('note');
+const prev=document.getElementById('prev'),next=document.getElementById('next');
+function render(){
+  count.innerHTML='<span class="turn">'+page+' – '+(page+1)+' / <small>'+TOTAL+'</small></span>';
+  prev.disabled=page<=1;next.disabled=page+1>=TOTAL;
+}
+function turn(step){
+  const target=Math.max(1,Math.min(TOTAL-1,page+step));
+  if(target===page)return;
+  page=target;render();
+}
+prev.onclick=()=>turn(-2);
+next.onclick=()=>turn(2);
+const tabs=[document.getElementById('book'),document.getElementById('mic')];
+for(const tab of tabs)tab.onclick=()=>{
+  for(const other of tabs)other.setAttribute('aria-pressed',String(other===tab));
+  note.textContent=tab.id==='book'?'Deník':'Nahrávání';
+};
+document.getElementById('close').onclick=()=>{note.textContent='Deník zavřen'};
+// Arrow keys press the matching button, including its sunk-in look.
+document.addEventListener('keydown',event=>{
+  const key={ArrowLeft:prev,ArrowRight:next}[event.key];
+  if(!key||key.disabled)return;
+  key.classList.add('down');key.click();
+  setTimeout(()=>key.classList.remove('down'),110);
+});
+render();
+</script>
+</html>
