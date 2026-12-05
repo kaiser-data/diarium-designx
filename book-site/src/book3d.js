@@ -1,77 +1,26 @@
 // Diarium page 1: the diary as a real 3D book (three.js r184, bundled by build.py with esbuild).
 // World: Y up, the book lies on y = 0, the spine runs along Z at x = 0. 1 unit = page height.
 import * as THREE from "three";
+import { materialCanvas, coverCanvas } from "./covers.js";
 
 const $ = (s) => document.querySelector(s);
 const IMG = {};
 document.querySelectorAll("#assets img").forEach((i) => (IMG[i.dataset.k] = i));
 const SND = JSON.parse($("#snd-data").textContent);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ROOT = document.body.dataset.root || "";
 
 /* ---------- the week (persona Mika, fictional; places: Wikimedia Commons photos; people: generated) ----------
    Coordinates: x and w in % of page width, y in % of page height. ~word~ is crossed out in the handwriting. */
-const DAYS = [
-  { d: "Mon, Jun 8", place: "Milano Centrale → Varenna", ph: ["milan", "Milano", 10, 23, 54, -3],
-    L: [{ p: "img", k: "photobooth", x: 67, y: 15, w: 24, rot: 5, tape: [0.5, 0, 0] },
-        { p: "ticket", x: 7, y: 71, w: 58, rot: -5, col: "#2f5d8a", title: "TRENO REGIONALE", lines: ["Milano C.le  →  Varenna-Esino", "08 GIU 2026   14:25   2a cl."], num: "Carr. 7  Posto 42" },
-        { p: "note", s: "10 min in Milano!!", x: 66, y: 66, size: 4.6, rot: -8, c: "red" },
-        { p: "arrow", x1: 74, y1: 64, x2: 62, y2: 50, bend: 6, c: "red" }],
-    t: "Ten minutes between trains. Coffee standing up at the bar (1,20 €!!) and that glass roof in the Galleria. Jo made us do the photo booth.",
-    R: [{ p: "img", k: "stampMilano", x: 34, y: 42, w: 50, rot: -7, stamp: true }],
-    hl: "Coffee standing up, glass roof above." },
-  { d: "Tue, Jun 9", place: "Varenna → Bellagio", ph: ["como", "Lake Como", 8, 23, 50, -2],
-    L: [{ p: "photo", k: "selfie-como", x: 55, y: 44, w: 37, rot: 6, frame: "print", tape: [0.5, 0, 6] },
-        { p: "ticket", x: 8, y: 75, w: 46, rot: 4, col: "#2e6b5a", title: "BATTELLO", lines: ["Varenna  →  Bellagio", "corsa semplice   € 4,60"], num: "N° 0418" },
-        { p: "note", s: "me + Jo", x: 62, y: 73, size: 5, rot: -6 }, { p: "heart", x: 83, y: 73, s: 3.4, c: "red" }],
-    t: "Ferry with Jo from Varenna to Bellagio. The water is so green it looks ~fake~ edited. At night: jazz right on the lake, we danced barefoot on the stones.",
-    R: [{ p: "ticket", x: 28, y: 43, w: 62, rot: -6, col: "#7a2e3a", title: "JAZZ SUL LAGO", lines: ["Bellagio · Lungolago", "mar 9 giugno   ore 21:00", "posto libero   € 15"], num: "N° 0093" },
-        { p: "note", s: "we danced!!", x: 9, y: 63, size: 5.4, rot: -5, c: "red" }, { p: "heart", x: 50, y: 62, s: 3, c: "red" }, { p: "heart", x: 56, y: 60, s: 2.2, c: "red" }],
-    hl: "Water so green it looks fake." },
-  { d: "Wed, Jun 10", place: "Tre Cime di Lavaredo", ph: ["dolo", "Tre Cime", 9, 23, 56, -2],
-    L: [{ p: "img", k: "edelweiss", x: 62, y: 56, w: 30, rot: 14, tape: [0.55, 0.62, -30] },
-        { p: "note", s: "found it on the way down (shh)", x: 30, y: 82, size: 4.2, rot: -4 },
-        { p: "arrow", x1: 64, y1: 80, x2: 72, y2: 72, bend: -4 }],
-    t: "We started at six, before the buses. Fog sat in the valley and the three peaks came out of it one by one, like someone switching on lights. I didn't talk for two hours. At the rifugio a man gave me half his apple strudel because I looked like I needed it. I did.",
-    R: [{ p: "star", x: 84, y: 64, s: 3.2 }, { p: "star", x: 90, y: 69, s: 2 }],
-    hl: "I have never felt so light." },
-  { d: "Thu, Jun 11", place: "Rifugio Auronzo, 2320 m", ph: ["rifugio", "Rifugio", 7, 23, 46, -4],
-    L: [{ p: "photo", k: "group-rifugio", x: 44, y: 41, w: 49, rot: 5, frame: "print", tape: [0.5, 0, -4] },
-        { p: "note", s: "the strudel crew", x: 48, y: 78, size: 5, rot: -3 }, { p: "sun", x: 18, y: 78, s: 5 }],
-    t: "Rifugio soup, a wool blanket, nine hours of sleep. A boy at the next table had a stack of cards and we traded.",
-    R: [{ p: "img", k: "card", x: 54, y: 32, w: 33, rot: 8, tape: [0.5, 0, 4], card: "Dolomì" },
-        { p: "note", s: "my last chocolate", x: 7, y: 44, size: 4.8, rot: -4 }, { p: "note", s: "for him. worth it.", x: 9, y: 49, size: 4.8, rot: -4 },
-        { p: "arrow", x1: 34, y1: 53, x2: 52, y2: 52, bend: 5 }],
-    hl: "Nine hours of sleep." },
-  { d: "Fri, Jun 12", place: "Vernazza", ph: ["vernazza", "Vernazza", 9, 23, 50, -2],
-    L: [{ p: "photo", k: "selfie-vernazza", x: 55, y: 48, w: 37, rot: 7, frame: "print", tape: [0.5, 0, 8] },
-        { p: "img", k: "firsttime", x: 8, y: 74, w: 26, rot: -12 },
-        { p: "note", s: "salt hair, no regrets", x: 40, y: 85, size: 4.4, rot: -3 }],
-    t: "First swim off the rocks. ~Cold~ Freezing, then perfect. Focaccia with salt on my fingers and a spritz in the sun.",
-    R: [{ p: "photo", k: "focaccia", x: 40, y: 31, w: 48, rot: -4, frame: "print", tape: [0.15, 0, -40] },
-        { p: "note", s: "best focaccia", x: 7, y: 58, size: 5, rot: -6, c: "red" }, { p: "note", s: "of my life", x: 10, y: 62.5, size: 5, rot: -6, c: "red" },
-        { p: "arrow", x1: 30, y1: 57, x2: 42, y2: 50, bend: -5, c: "red" }],
-    hl: "First swim off the rocks." },
-  { d: "Sat, Jun 13", place: "Manarola", ph: ["manarola", "Manarola", 10, 23, 54, 2],
-    L: [{ p: "img", k: "moon", x: 68, y: 63, w: 20, rot: -8 },
-        { p: "ticket", x: 7, y: 73, w: 56, rot: -4, col: "#3a3060", title: "CINEMA SOTTO LE STELLE", lines: ["Manarola · Piazza della Chiesa", "sab 13 giugno   ore 21:30"], num: "Fila C  7" }],
-    t: "Cliff path. Sunset. Quiet. Open-air cinema after, I fell asleep at the end. Jo says I snored.",
-    R: [{ p: "sun", x: 74, y: 40, s: 6 }, { p: "note", s: "sunset 21:04", x: 60, y: 50, size: 4.6, rot: -4 }],
-    hl: "Sunset. Quiet." },
-  { d: "Sun, Jun 14", place: "La Spezia → Berlin", ph: ["train", "Train home", 9, 23, 50, -2],
-    L: [{ p: "photo", k: "train-selfie", x: 52, y: 47, w: 40, rot: 6, frame: "print", tape: [0.5, 0, 4] },
-        { p: "note", s: "already miss it", x: 12, y: 80, size: 5, rot: -3 }],
-    t: "Seven hours to Berlin. Finally time to write it all down.",
-    R: [{ p: "img", k: "stampBerlin", x: 50, y: 24, w: 38, rot: 9, stamp: true },
-        { p: "ticket", x: 12, y: 52, w: 64, rot: 5, col: "#8a4a22", title: "TRENO", lines: ["La Spezia C.le  →  Berlin Hbf", "14 GIU 2026   07:12   7 h 40 min"], num: "Carr. 3  Posto 61" }],
-    hl: "Time to write it all down." },
-];
+const BOOK = Object.values(window.BOOKS)[0];
+const DAYS = BOOK.days;
 const PAGES = 2 + DAYS.length * 2 + 2; // 18: page 0 is pasted on the front cover, page 17 on the back board
 const N = PAGES / 2 - 1; // 8 loose sheets; sheet k carries page 2k+1 (front) and 2k+2 (back)
 const SPREADS = N + 1;
 
 /* ---------- dimensions ---------- */
 const H = 1, W = 0.70; // page
-const PB = 0.0034; // one sheet, exaggerated a little so the stacks read
+const PB = 0.0034 * (BOOK.bulge || 1); // one sheet, exaggerated a little so the stacks read; photo-stuffed books swell
 const T = N * PB; // text block
 const B = 0.016; // board thickness
 const WC = W + 0.032, HC = H + 0.05; // boards overhang the pages
@@ -119,8 +68,9 @@ function tex(img, { srgb = true, rep = [1, 1], wrap = true } = {}) {
   return t;
 }
 const LT = 0.42; // one leather tile covers this many world units
-const leather = (w, h) => tex(IMG.leather, { rep: [w / LT, h / LT] });
-const leatherBump = (w, h) => tex(IMG.leather, { srgb: false, rep: [w / LT, h / LT] });
+const MATIMG = materialCanvas(BOOK.cover, IMG); // this book's binding: leather, cloth or cardboard in its colour
+const leather = (w, h) => tex(MATIMG, { rep: [w / LT, h / LT] });
+const leatherBump = (w, h) => tex(MATIMG, { srgb: false, rep: [w / LT, h / LT] });
 const leatherMat = (w, h) => new THREE.MeshStandardMaterial({ map: leather(w, h), bumpMap: leatherBump(w, h), bumpScale: 1.6, roughness: 0.62, metalness: 0 });
 
 /* ---------- page canvases ---------- */
@@ -276,26 +226,28 @@ function drawPage(n) {
     hand(g, "Mika", 50, 40, 13, { weight: 700, align: "center", rnd, c: "brown" });
     doodle(g, { p: "heart", x: 72, y: 36, s: 3, c: "red" }, rnd);
     hand(g, "if found, please return.", 50, 52, 4.4, { align: "center", rnd });
-    hand(g, "reward: one gelato", 50, 56, 4.4, { align: "center", rnd, c: "red" });
+    hand(g, BOOK.owner.reward, 50, 56, 4.4, { align: "center", rnd, c: "red", maxW: 80 });
   } else if (n === 1) {
-    hand(g, "Week 24", 50, 17, 15, { weight: 700, align: "center", rnd, c: "brown" });
-    hand(g, "Italy by train · Jun 8–14", 50, 24, 5.4, { align: "center", rnd });
-    // the route, drawn by hand
-    const P = [[22, 38, "Milano"], [42, 33, "Lake Como"], [74, 41, "Dolomites"], [56, 56, "Cinque Terre"], [30, 68, "…and home to Berlin"]];
+    const tp = BOOK.titlePage;
+    hand(g, tp.h, 50, 17, 15, { weight: 700, align: "center", rnd, c: "brown", maxW: 95 });
+    hand(g, tp.sub, 50, 24, 5.4, { align: "center", rnd, maxW: 90 });
+    const P = tp.route; // the route, drawn by hand
     g.save(); ink(g); g.strokeStyle = INK.blue; g.lineWidth = 0.4 * cw; g.setLineDash([1.6 * cw, 1.2 * cw]); g.lineCap = "round"; g.beginPath();
     P.forEach(([x, y], i) => { if (!i) g.moveTo(x * cw, y * ch); else { const [px, py] = P[i - 1]; g.quadraticCurveTo(((px + x) / 2 + 6) * cw, ((py + y) / 2 - 4) * ch, x * cw, y * ch); } });
     g.stroke(); g.setLineDash([]); g.fillStyle = INK.red; P.forEach(([x, y]) => { g.beginPath(); g.arc(x * cw, y * ch, 1.1 * cw, 0, 7); g.fill(); }); g.restore();
-    P.forEach(([x, y, t], i) => hand(g, t, x + (i === 2 ? -10 : 3), y - 1.6, 4.4, { rnd, rot: -3, maxW: 60 }));
-    doodle(g, { p: "sun", x: 80, y: 62, s: 5 }, rnd);
+    P.forEach(([x, y, t, dx]) => hand(g, t, x + (dx ?? 3), y - 1.6, 4.4, { rnd, rot: -3, maxW: 60 }));
+    doodle(g, { p: "sun", x: 80, y: 74, s: 5 }, rnd);
   } else if (n < 2 + DAYS.length * 2) {
     const d = DAYS[(n - 2) >> 1];
     if (n % 2 === 0) {
       hand(g, d.d, 9, 11, 10, { weight: 700, c: "brown", rot: -2.5, rnd });
       g.save(); ink(g); g.strokeStyle = INK.brown; g.globalAlpha = 0.7; g.lineWidth = 0.45 * cw; g.lineCap = "round"; g.beginPath(); g.moveTo(9 * cw, 13 * ch); g.quadraticCurveTo(30 * cw, 12 * ch, 52 * cw, 12.4 * ch); g.stroke(); g.restore();
       hand(g, d.place, 10, 18.5, 4.4, { rnd, rot: -1 });
-      const [k, cap, x, y, w, rot] = d.ph; normal(g);
-      const b = photo(g, k, x, y, w, rot, { frame: "polaroid" }, rnd); capUnder(g, b, rot, cap, rnd);
-      tapeOn(g, b, rot, [0.08, 0.02, -38], rnd); tapeOn(g, b, rot, [0.92, 0.98, -38], rnd);
+      if (d.ph) {
+        const [k, cap, x, y, w, rot] = d.ph; normal(g);
+        const b = photo(g, k, x, y, w, rot, { frame: "polaroid" }, rnd); capUnder(g, b, rot, cap, rnd);
+        tapeOn(g, b, rot, [0.08, 0.02, -38], rnd); tapeOn(g, b, rot, [0.92, 0.98, -38], rnd);
+      }
       items(g, d.L, rnd);
     } else {
       hand(g, d.t, 9, 10, 5.4, { rnd, maxW: 82 });
@@ -303,12 +255,13 @@ function drawPage(n) {
       marker(g, d.hl, rnd);
     }
   } else if (n === 2 + DAYS.length * 2) {
-    hand(g, "Sunday evening", 50, 16, 4.6, { align: "center", rnd });
-    hand(g, "Back home.", 50, 25, 9, { weight: 700, align: "center", rnd, c: "brown" });
-    hand(g, "Not bad for a week with almost no time.", 50, 31, 5, { align: "center", rnd, maxW: 76 });
+    const e = BOOK.end;
+    hand(g, e.over, 50, 16, 4.6, { align: "center", rnd, maxW: 90 });
+    hand(g, e.h, 50, 25, 9, { weight: 700, align: "center", rnd, c: "brown", maxW: 90 });
+    hand(g, e.line, 50, 31, 5, { align: "center", rnd, maxW: 76 });
     hand(g, "best bits:", 14, 46, 5.4, { rnd, c: "red", weight: 700 });
-    ["1. the strudel man", "2. first swim off the rocks", "3. dancing at jazz night", "4. Dolomì (the card)", "5. ~sleep~ nine hours of sleep"].forEach((t, i) => hand(g, t, 16, 53 + i * 5.6, 5, { rnd }));
-    doodle(g, { p: "heart", x: 76, y: 76, s: 4, c: "red" }, rnd);
+    e.best.forEach((t, i) => hand(g, t, 16, 53 + i * 5.6, 5, { rnd }));
+    doodle(g, { p: "heart", x: 76, y: 84, s: 4, c: "red" }, rnd);
   } else {
     hand(g, "Tomorrow is a new page.", 50, 54, 6, { align: "center", rnd });
     hand(g, "Write today →", 50, 62, 6.4, { align: "center", rnd, weight: 700, c: "red" });
@@ -447,7 +400,7 @@ const book = new THREE.Group(); scene.add(book);
 const backBoard = new THREE.Mesh(new THREE.BoxGeometry(WC, B, HC), [leatherMat(HC, B), leatherMat(HC, B), leatherMat(WC, HC), leatherMat(WC, HC), leatherMat(WC, B), leatherMat(WC, B)]);
 backBoard.castShadow = backBoard.receiveShadow = true; backBoard.position.set(WC / 2, B / 2, 0); book.add(backBoard);
 // front cover, modelled where it lies when the book is open (x ∈ [−WC, 0]); the outer face points down
-const coverTex = tex(IMG.cover, { wrap: false }); coverTex.center.set(0.5, 0.5); coverTex.rotation = Math.PI; // the outer face is modelled facing down
+const coverTex = tex(coverCanvas(BOOK, IMG), { wrap: false }); coverTex.center.set(0.5, 0.5); coverTex.rotation = Math.PI; // the outer face is modelled facing down
 const coverMat = new THREE.MeshStandardMaterial({ map: coverTex, bumpMap: leatherBump(WC * 1.4, HC * 1.4), bumpScale: 1.2, roughness: 0.58, metalness: 0 });
 const cover = new THREE.Mesh(new THREE.BoxGeometry(WC, B, HC), [leatherMat(HC, B), leatherMat(HC, B), leatherMat(WC, HC), coverMat, leatherMat(WC, B), leatherMat(WC, B)]);
 cover.castShadow = cover.receiveShadow = true; cover.position.set(-WC / 2, B / 2, 0);
@@ -661,7 +614,7 @@ canvas.addEventListener("pointerdown", (e) => {
   if (!canTurn()) return;
   const p = bookPoint(e, Y0 + 0.01); if (!onBook(p, false)) return;
   const dir = p.x > 0 ? 1 : -1;
-  if (dir > 0 && leftCount === N) { location.href = "desk/"; return; }
+  if (dir > 0 && leftCount === N) { location.href = ROOT + "desk/"; return; }
   if ((dir > 0 && leftCount >= N) || (dir < 0 && leftCount <= 0)) return;
   // screen positions of the spine and both outer edges, to map the pointer to the sheet angle
   const y = Y0 + 0.02, s = proj(0, y, 0), r = proj(W, y, 0), l = proj(-W, y, 0);
@@ -725,8 +678,12 @@ function frame(now) {
 }
 window.__book = { get state() { return state; }, get spread() { return leftCount; }, get turns() { return turns.length; }, get frames() { return frames; }, openBook, closeBook, turnNext, turnPrev, renderer };
 (async () => {
+  document.title = `Diarium · ${BOOK.title}`; $(".sub").textContent = BOOK.sub;
   await Promise.all([...document.querySelectorAll("#assets img")].map((i) => i.decode().catch(() => {})));
   await Promise.all(['500 40px Caveat', '600 40px Caveat', '700 40px Caveat', '400 40px Caveat', '600 40px Fraunces', '400 40px "Special Elite"', '500 40px Fraunces'].map((f) => document.fonts.load(f)));
+  // the binding and the cover were drawn before images and fonts were ready: paint them again
+  materialCanvas(BOOK.cover, IMG, true); coverTex.image = coverCanvas(BOOK, IMG);
+  scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const t of [m.map, m.bumpMap]) if (t) t.needsUpdate = true; });
   resize();
   rightTop.pages(1, null); leftTop.pages(null, 0); setPhi(0); updateUI();
   renderer.compile(scene, camera);

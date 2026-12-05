@@ -34,7 +34,8 @@ body.ready #gl{opacity:1}
 .top a{pointer-events:auto}
 .word{font-family:"Fraunces",serif;font-weight:560;font-size:26px;letter-spacing:-.02em}
 .sub{font-family:"Special Elite",monospace;font-size:13px;opacity:.85}
-.next-page{margin-left:auto;font-family:"Special Elite",monospace;font-size:13px;color:var(--cream);text-decoration:none;padding:8px 14px;border-radius:18px;background:rgba(20,12,6,.45)}
+.next-page{font-family:"Special Elite",monospace;font-size:13px;color:var(--cream);text-decoration:none;padding:8px 14px;border-radius:18px;background:rgba(20,12,6,.45)}
+.shelf-link{margin-left:auto}
 .next-page:hover{background:rgba(20,12,6,.7)}
 .bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;z-index:5;padding:6px;border-radius:26px;background:rgba(20,12,6,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .5s}
 body.open .bar{opacity:1;pointer-events:auto;transition-delay:.9s}
@@ -48,12 +49,12 @@ body.open .hint,body:not(.ready) .hint{opacity:0}
 #assets{display:none}
 </style>
 </head>
-<body>
+<body data-root="{{ROOT}}">
 <div class="room" aria-hidden="true"></div>
 <canvas id="gl" aria-label="Mika's diary, a 3D book. Use the arrow keys to turn pages and Escape to close."></canvas>
 <header class="top">
   <span class="word">Diarium</span><span class="sub">Mika's week · Italy by train · Jun 8–14, 2026</span>
-  <a class="next-page" href="desk/" id="next-page">Page 2 →</a>
+  <a class="next-page shelf-link" href="{{ROOT}}shelf/">← Bookshelf</a><a class="next-page" href="{{ROOT}}desk/" id="next-page">Page 2 →</a>
 </header>
 <button class="sr" id="openbtn">Open the book</button>
 <p class="hint" id="hint">Click the book to open it</p>
@@ -66,16 +67,13 @@ body.open .hint,body:not(.ready) .hint{opacity:0}
 </nav>
 
 <div id="assets" aria-hidden="true">
-  <img data-k="cover" src="{{IMG:cover.jpg}}" alt=""><img data-k="leather" src="{{IMG:leather.jpg}}" alt="">
-  <img data-k="paper" src="{{IMG:paper.jpg}}" alt=""><img data-k="edges" src="{{IMG:edges-h.jpg}}" alt="">
-  <img data-k="milan" src="{{IMG:milan-galleria.jpg}}" alt=""><img data-k="como" src="{{IMG:como-ferry.jpg}}" alt="">
-  <img data-k="dolo" src="{{IMG:dolo-sign.jpg}}" alt=""><img data-k="rifugio" src="{{IMG:dolo-trecime.jpg}}" alt="">
-  <img data-k="vernazza" src="{{IMG:ct-vernazza.jpg}}" alt=""><img data-k="manarola" src="{{IMG:ct-manarola.jpg}}" alt="">
-  <img data-k="train" src="{{IMG:train-home.jpg}}" alt="">
-  <img data-k="firsttime" src="{{IMG:firsttime.png}}" alt=""><img data-k="moon" src="{{IMG:moon.png}}" alt="">
-  <img data-k="tape" src="{{IMG:tape.png}}" alt=""><img data-k="selfie-como" src="{{IMG:selfie-como.jpg}}" alt=""><img data-k="group-rifugio" src="{{IMG:group-rifugio.jpg}}" alt=""><img data-k="selfie-vernazza" src="{{IMG:selfie-vernazza.jpg}}" alt=""><img data-k="train-selfie" src="{{IMG:train-selfie.jpg}}" alt=""><img data-k="focaccia" src="{{IMG:focaccia.jpg}}" alt=""><img data-k="edelweiss" src="{{IMG:edelweiss.png}}" alt=""><img data-k="card" src="{{IMG:card.jpg}}" alt=""><img data-k="photobooth" src="{{IMG:photobooth.jpg}}" alt=""><img data-k="stampMilano" src="{{IMG:stamp-milano.png}}" alt=""><img data-k="stampBerlin" src="{{IMG:stamp-berlin.png}}" alt=""><img data-k="ticket" src="{{IMG:ticket.png}}" alt="">
+  <img data-k="leather" src="{{IMG:leather.jpg}}" alt=""><img data-k="paper" src="{{IMG:paper.jpg}}" alt=""><img data-k="edges" src="{{IMG:edges-h.jpg}}" alt="">
+  {{BOOK_ASSETS}}
 </div>
 <script type="application/json" id="snd-data">{"page":"{{SND:page_turn.mp3}}","close":"{{SND:book_close.mp3}}"}</script>
+<script>
+{{BOOK_JS}}
+</script>
 <script>
 {{JS:book3d.bundle.js}}
 </script>

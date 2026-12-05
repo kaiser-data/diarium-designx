@@ -1,0 +1,27 @@
+// Lisboa · Mar 2026 · a long weekend. Thin terracotta cloth notebook.
+(window.BOOKS = window.BOOKS || {})["lisboa"] = {
+  id: "lisboa", title: "Lisboa", year: "Mar 2026", sub: "Mika's long weekend · Lisboa · Mar 13–15, 2026", photos: 3,
+  cover: { style: "cloth", color: "#b4573b", foil: "#f1dfc0" }, bulge: 0.9,
+  assets: {"lis-tram": "lis-tram.jpg", "lis-nata": "lis-nata.jpg", "lis-view": "lis-view.jpg", "stampLisboa": "stamp-lisboa.png"},
+  owner: { reward: "reward: a pastel de nata" },
+  titlePage: { h: "Lisboa", sub: "three days · March 2026", route: [[24, 40, "Alfama"], [70, 46, "Belém", -8], [44, 62, "Miradouro"]] },
+  end: { over: "Sunday, 22:40, gate 14", h: "Too short.", line: "Again in autumn? Yes. Definitely.", best: ["1. getting lost on purpose", "2. six custard tarts", "3. fado, everyone crying", "4. ~cheap~ very cheap wine"] },
+  days: [
+    { d: "Fri, Mar 13", place: "Alfama", ph: ["lis-tram", "tram 28", 9, 23, 54, -3],
+      L: [{ p: "ticket", x: 8, y: 72, w: 52, rot: -6, col: "#c99a2e", title: "ELÉCTRICO 28", lines: ["bilhete de bordo", "13 MAR 2026   10:42   € 3,10"], num: "N° 2817" },
+          { p: "note", s: "it squeaks!!", x: 64, y: 70, size: 5, rot: -8, c: "red" }],
+      t: "Landed at nine, bags at the hostel, straight onto tram 28. It squeaks around every corner like it hates us. Jo got us lost in Alfama on purpose and I didn't mind at all.",
+      R: [{ p: "img", k: "stampLisboa", x: 30, y: 44, w: 54, rot: -8, stamp: true }],
+      hl: "Lost in Alfama on purpose." },
+    { d: "Sat, Mar 14", place: "Belém, then fado", ph: ["lis-nata", "pastéis!!", 10, 23, 52, 2],
+      L: [{ p: "note", s: "six between us. no regrets", x: 12, y: 74, size: 5, rot: -4 }, { p: "heart", x: 74, y: 82, s: 3.4, c: "red" }],
+      t: "Queued twenty minutes for custard tarts. Worth every minute. At night fado in a tiny bar, ten tables, candles. The singer cried, I cried, the waiter ~didn't~ pretended not to.",
+      R: [{ p: "ticket", x: 26, y: 46, w: 64, rot: 5, col: "#3d2a4f", title: "FADO AO VIVO", lines: ["Tasca da Rosa · Alfama", "sáb 14 março   22:00", "consumo mínimo € 10"], num: "Mesa 4" }],
+      hl: "The singer cried, I cried." },
+    { d: "Sun, Mar 15", place: "Miradouro", ph: ["lis-view", "sunset", 9, 23, 56, -2],
+      L: [{ p: "sun", x: 22, y: 80, s: 5 }, { p: "note", s: "wine from the corner shop, 4 €", x: 34, y: 80, size: 4.4, rot: -3 }],
+      t: "Last sunset from the viewpoint, the whole city going orange. Flight home at 22:40. Packed my bag with sand from Cascais in a film canister.",
+      R: [{ p: "note", s: "come back in October!", x: 14, y: 46, size: 6, rot: -5, c: "red" }, { p: "heart", x: 76, y: 44, s: 4, c: "red" }],
+      hl: "Too short. Again in autumn?" },
+  ],
+};

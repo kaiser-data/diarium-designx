@@ -125,3 +125,12 @@ Use `book-assets/gen.sh` (the grok CLI, Grok Imagine) and follow the rules in `b
 - **Surface:** no desk. The book floats over the blurred room and is grounded only by its shadows (lamp shadow + contact shadow).
 - **Close:** riffle the remaining sheets back first, then shut the cover with a thump.
 - **Phone:** desktop only (1440×900, 1180×740). Phones get a basic fallback that works but is not tuned.
+
+## Built (5 Dec 2026): the bookshelf and four diaries
+
+- `src/book3d.js` is the viewer for any diary. A diary is one file in `src/books/<id>.js`: its look (`cover`: image, leather, cloth or kraft, colour, foil, optional elastic band), its thickness (`bulge`: photo-stuffed books swell), its pages (`days`, with photos, tickets, stamps, notes and doodles placed in % of the page), and its images (`assets`).
+- `src/covers.js` draws bindings, covers and spines on canvases; the viewer and the shelf share it.
+- `src/shelf.js` + `src/shelf.src.html`: the bookshelf page. Hover a diary to pull it out a little, click to take it out and open it.
+- `build.py` writes `dist/index.html` (Italy), `dist/b/<id>/index.html` (Lisboa, Iceland, Berlin) and `dist/shelf/index.html`, then copies them into `desktop/site/` without touching `desk/`.
+- To add a diary: copy a file in `src/books/`, change look and content, add its images to `assets/`, add its id to `ORDER` and `URL_OF` and to the `row` in `shelf.js`, rebuild.
+- Photos of people are generated (Grok Imagine, prompts in `book-assets/step4`, `step5` logs); place photos are Wikimedia Commons; stamps are from `stickers/DIARIUM_Passport_Stamp_Collection`.
