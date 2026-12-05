@@ -11,11 +11,6 @@
 .dx-link.first{margin-left:auto}
 .dx-panel{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(94vw,720px);text-align:center}
 #tape-now{font-family:"Caveat",cursive;font-size:28px;line-height:1.1;color:#f3e9d2;min-height:31px}
-#tape-voices{display:flex;gap:6px;padding:5px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
-#tape-voices span{font-family:"Special Elite",monospace;font-size:12px;color:#9a9c9f;padding:0 8px 0 10px;align-self:center}
-#tape-voices button{font:13px system-ui;color:#d8d9da;background:none;padding:8px 14px;border-radius:18px;min-height:36px}
-#tape-voices button[aria-pressed="true"]{background:#c5eb65;color:#141a08;font-weight:600}
-#tape-voices button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.1)}
 .icons{margin-left:auto;display:flex;gap:10px}
 .icon-link{display:block;width:46px;height:46px;border-radius:50%;background:rgba(20,12,6,.45) center/32px no-repeat;transition:background-color .2s,transform .2s}
 .icon-link:hover{background-color:rgba(20,12,6,.75);transform:translateY(-1px)}
@@ -23,22 +18,25 @@
 .icon-link.mic{background-image:url({{IMG:icon-mic.png}})}
 .dx-top .icon-link{background-color:rgba(255,255,255,.09)}
 .dx-top .icon-link:hover{background-color:rgba(255,255,255,.17)}
-.dx-row{display:flex;align-items:center;gap:10px}
-.dx-book{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.07) url({{IMG:icon-book.png}}) center/30px no-repeat;border:1px solid rgba(255,255,255,.08);transition:background-color .15s}
-.dx-book:hover{background-color:rgba(255,255,255,.15)}
 .dx-help{font:12px ui-monospace,Menlo,monospace;color:#8b8d90}
 .dx-help b{color:#c3c4c4;font-weight:600}
+{{MENUBAR_CSS}}
 body:has(.scene.browsing) .dx-panel{visibility:hidden}
 @media (max-height:760px){main{padding-bottom:120px!important}}
 </style>
 <div class="dx-panel">
   <p id="tape-now" aria-live="polite"></p>
-  <div class="dx-row">
-  <div id="tape-voices" role="group" aria-label="Voice for the diary summaries">
-    <button data-voice="story" aria-pressed="true">Story</button>
-    <button data-voice="radio" aria-pressed="false">Radio</button>
-    <button data-voice="mika" aria-pressed="false">Mika</button>
-  </div>
-  <a class="dx-book" href="../shelf/index.html" title="Bookshelf" aria-label="Bookshelf"></a>
-  </div>
+  <nav class="mb kov" aria-label="Recorder controls">
+    <span class="mb-seam" aria-hidden="true"></span>
+    <div class="mb-group" id="tape-voices" role="group" aria-label="Voice for the diary summaries">
+      <button class="mb-key mb-wide" data-voice="story" aria-pressed="true"><span class="mb-cap"><span class="mb-label">Story</span></span></button>
+      <button class="mb-key mb-wide" data-voice="radio" aria-pressed="false"><span class="mb-cap"><span class="mb-label">Radio</span></span></button>
+      <button class="mb-key mb-wide" data-voice="mika" aria-pressed="false"><span class="mb-cap"><span class="mb-label">Mika</span></span></button>
+    </div>
+    <span class="mb-rule" aria-hidden="true"></span>
+    <div class="mb-group">
+      <a class="mb-key mb-tab" href="../shelf/index.html" title="Bookshelf" aria-label="Bookshelf"><span class="mb-cap"><svg viewBox="0 0 24 24"><path d="M3 20.5h18"/><rect x="4.5" y="6" width="3.5" height="14.5" rx=".6"/><rect x="8" y="3.5" width="4" height="17" rx=".6"/><path d="M13.7 7.7l3.3-1 3.6 12.8-3.3 1z"/></svg></span></a>
+      <a class="mb-key mb-tab" href="./index.html" aria-current="page" aria-label="Recorder"><span class="mb-cap"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.3" cy="10" r="2.3"/><circle cx="15.7" cy="10" r="2.3"/><path d="M8.3 12.3h7.4M3 15.2h18M7.5 15.2v4.3M12 15.2v4.3M16.5 15.2v4.3"/></svg><span class="mb-label">Recorder</span></span></a>
+    </div>
+  </nav>
 </div>
