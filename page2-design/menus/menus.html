@@ -91,7 +91,9 @@ button{appearance:none;border:0;margin:0;font:inherit;color:inherit;background:n
 .tab[aria-current] .label{max-width:9em;margin-left:.46em;opacity:1}
 .wide .cap{padding:0 1.7em}
 
-.count{flex:none;min-width:10em;text-align:center;white-space:nowrap;user-select:none;line-height:1;
+.readout{pointer-events:none}
+.readout .cap{padding:0 1.3em}
+.count{flex:none;min-width:8.6em;text-align:center;white-space:nowrap;user-select:none;line-height:1;
   text-shadow:0 .08em .12em color-mix(in srgb,var(--deep) 80%,transparent)}
 .count b{font-size:2.1em;font-weight:500;letter-spacing:.01em}
 .count i{font-style:normal;font-size:1.5em;color:var(--dim);margin-left:.4em}
@@ -119,7 +121,7 @@ button{appearance:none;border:0;margin:0;font:inherit;color:inherit;background:n
   <nav class="bar" data-tone="kuze" data-pager aria-label="Book controls">
     <span class="seam" aria-hidden="true"></span>
     <button class="key prev" aria-label="Previous page"><span class="cap"><svg><use href="#i-prev"/></svg></span></button>
-    <div class="count" aria-live="polite"></div>
+    <div class="key wide readout" aria-current="true"><span class="cap"><span class="count" aria-live="polite"></span></span></div>
     <button class="key next" aria-label="Next page"><span class="cap"><svg><use href="#i-next"/></svg></span></button>
     <button class="key" aria-label="Close the book"><span class="cap"><svg><use href="#i-close"/></svg></span></button>
     <span class="rule" aria-hidden="true"></span>
