@@ -10,13 +10,13 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- the week (persona Mika, fictional; photos Wikimedia Commons) ---------- */
 const DAYS = [
-  { d: "Mon, Jun 8", k: "CITY · MILAN", ph: "milan", cap: "Milan", t: "Ten minutes between trains. Coffee standing up at the bar, and that glass roof in the Galleria. Milan, you were quick.", hl: "Coffee standing up, glass roof above.", stk: ["ticket", 30, 64, -8] },
+  { d: "Mon, Jun 8", k: "CITY · MILAN", ph: "milan", cap: "Milan", t: "Ten minutes between trains. Coffee standing up at the bar, and that glass roof in the Galleria. Milan, you were quick.", hl: "Coffee standing up, glass roof above.", stk: ["ticket", 30, 64, -8], stamp: ["stampMilano", 50, 34, 38, -7] },
   { d: "Tue, Jun 9", k: "LAKE · LAKE COMO", ph: "como", cap: "Lake Como", t: "Ferry from Varenna to Bellagio. The water is so green it looks fake.", hl: "Water so green it looks fake." },
   { d: "Wed, Jun 10", k: "HIKING · DOLOMITES", ph: "dolo", cap: "Tre Cime", t: "We started at six, before the buses. Fog sat in the valley and the three peaks came out of it one by one, like someone switching on lights. I didn't talk for two hours. At the rifugio a man gave me half his apple strudel because I looked like I needed it. I did.", hl: "I have never felt so light." },
   { d: "Thu, Jun 11", k: "HIKING · RIFUGIO AURONZO", ph: "rifugio", cap: "Rifugio", t: "Rifugio soup, a wool blanket, nine hours of sleep.", hl: "Nine hours of sleep." },
   { d: "Fri, Jun 12", k: "SEA · VERNAZZA", ph: "vernazza", cap: "Vernazza", t: "First swim off the rocks. Cold, then perfect. Focaccia with salt on my fingers.", hl: "First swim off the rocks.", stk: ["firsttime", 26, 62, -12] },
   { d: "Sat, Jun 13", k: "SEA · MANAROLA", ph: "manarola", cap: "Manarola", t: "Cliff path. Sunset. Quiet.", hl: "Sunset. Quiet.", stk: ["moon", 20, 66, -8] },
-  { d: "Sun, Jun 14", k: "TRAIN · HOME", ph: "train", cap: "Train home", t: "Seven hours to Berlin. Finally time to write it all down.", hl: "Time to write it all down.", stk: ["tape", 30, 64, 6] },
+  { d: "Sun, Jun 14", k: "TRAIN · HOME", ph: "train", cap: "Train home", t: "Seven hours to Berlin. Finally time to write it all down.", hl: "Time to write it all down.", stk: ["tape", 30, 64, 6], stamp: ["stampBerlin", 40, 40, 34, 9] },
 ];
 const PAGES = 2 + DAYS.length * 2 + 2; // 18: page 0 is pasted on the front cover, page 17 on the back board
 const N = PAGES / 2 - 1; // 8 loose sheets; sheet k carries page 2k+1 (front) and 2k+2 (back)
@@ -46,7 +46,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 const ANISO = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 30);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 30);
 
 const lamp = new THREE.DirectionalLight(0xffdcb4, 2.3);
 lamp.position.set(-1.5, 3.1, 1.25);
@@ -126,6 +126,12 @@ function sticker(g, [k, wq, lq, rot]) {
   g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 0.6 * cw; g.shadowOffsetY = 0.6 * cw;
   g.drawImage(img, -w / 2, -h / 2, w, h); g.restore();
 }
+function stamp(g, [k, wq, lq, tq, rot]) { // a passport stamp pressed into the paper: ink multiplies, a little uneven
+  const img = IMG[k], w = wq * cw, h = w * img.naturalHeight / img.naturalWidth;
+  g.save(); g.translate(lq * cw + w / 2, tq * ch + h / 2); g.rotate(rot * Math.PI / 180);
+  g.globalCompositeOperation = "multiply"; g.globalAlpha = 0.72; g.drawImage(img, -w / 2, -h / 2, w, h);
+  g.globalAlpha = 0.18; g.drawImage(img, -w / 2 + 2, -h / 2 + 1.5, w, h); g.restore();
+}
 function centred(g, lines, font, lh, top, color) {
   g.font = font; g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "top";
   lines.forEach((l, i) => g.fillText(l, CW / 2, top + i * lh));
@@ -154,6 +160,7 @@ function drawPage(n) {
       ink(g);
       const fs = 3.6 * cw, lh = fs * 1.62; g.font = `400 ${fs}px "Special Elite"`; g.fillStyle = PEN; g.textBaseline = "top"; g.textAlign = "left";
       wrapLines(g, d.t, 82 * cw).forEach((l, i) => g.fillText(l, 9 * cw, 9 * ch + (lh - fs) / 2 + i * lh));
+      if (d.stamp) stamp(g, d.stamp);
       const hf = 7.4 * cw, hlh = hf * 1.1; g.font = `700 ${hf}px Caveat`;
       const lines = wrapLines(g, d.hl, 81 * cw), bottom = CH - 13 * ch;
       lines.forEach((l, i) => {
@@ -231,16 +238,20 @@ class Sheet {
     this.geo = geo; this.group = new THREE.Group(); this.group.add(this.front, this.back);
   }
   pages(f, b) { if (f != null) this.fm.map = pageTex(f); if (b != null) this.bm.map = pageTex(b); }
-  shape(th, hR, hL, { c = 0, tw = 0, st = 0, rho = 0, lift = 0 } = {}) {
+  shape(th, hR, hL, { c = 0, tw = 0, st = 0, rho = 0, lift = 0, sag = 0, flop = 0, prog = 0 } = {}) {
     const p = this.geo.attributes.position.array, ds = W / NU, w = th / Math.PI, sn = Math.sin(th);
     const aR = rise((1 - rho) * hR), aL = rise((1 - rho) * hL);
     const x0 = GAP * Math.cos(th), y0 = Y0 + rho * (hR * (1 - w) + hL * w) + lift;
+    // curl: the free edge lags while the page lifts, then flops over and lands last;
+    // twist: the corner leads early and the page flattens as it lands; sag: paper droops under its own weight
+    const curlF = c * sn * (1 - flop * prog), twF = tw * sn * Math.pow(1 - prog, 0.6), sagF = sag * sn * Math.cos(th);
     for (let j = 0; j <= NV; j++) {
       const z = (j / NV - 0.5) * H, zt = z / H; let x = x0, y = y0, k = j * (NU + 1) * 3;
       p[k] = x; p[k + 1] = y; p[k + 2] = z;
       for (let i = 0; i < NU; i++) {
         const s = (i + 0.5) * ds, u = s / W;
-        const a = th + (1 - w) * gut(aR, s) - w * gut(aL, s) - c * sn * Math.pow(u, 1.6) + tw * sn * zt * u - st * u * u;
+        let a = th + (1 - w) * gut(aR, s) - w * gut(aL, s) - curlF * Math.pow(u, 1.6) + twF * zt * u - st * u * u - sagF * u * u;
+        a = a < 0 ? 0 : a > Math.PI ? Math.PI : a; // never through the stacks
         x += Math.cos(a) * ds; y += Math.sin(a) * ds; k += 3; p[k] = x; p[k + 1] = y; p[k + 2] = z;
       }
     }
@@ -367,10 +378,10 @@ function setPhi(p) {
 /* ---------- turning ---------- */
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 const easeOut = (k) => 1 - (1 - k) ** 3;
-const TURN_MS = REDUCED ? 1 : 820, SETTLE_MS = REDUCED ? 1 : 320;
+const TURN_MS = REDUCED ? 1 : 1150, SETTLE_MS = REDUCED ? 1 : 420;
 class Turn {
   constructor(dir, { delay = 0, dur = TURN_MS, manual = false, gain = 0.7 } = {}) {
-    Object.assign(this, { dir, dur, manual, gain, t0: performance.now() + delay, started: false, phase: "turn", c: 0.62, tw: 0.22, st: 0 });
+    Object.assign(this, { dir, dur, manual, gain, t0: performance.now() + delay, started: false, phase: "turn", c: 0.7, tw: 0.26, st: 0 });
     this.from = dir > 0 ? 0 : Math.PI; this.to = Math.PI - this.from; this.th = this.from;
   }
   depart() {
@@ -385,19 +396,21 @@ class Turn {
     const fwd = this.dir > 0;
     const hR = fwd ? this.hDep : (rightCount + 1) * PB, hL = fwd ? (leftCount + 1) * PB : this.hDep;
     const lift = 0.0009 * Math.sin(this.th); // never touch the stacks in flight
-    this.sheet.shape(this.th, hR, hL, { c: this.c * this.dir, tw: this.tw * this.dir, st: this.st * this.dir, lift });
+    const prog = fwd ? this.th / Math.PI : 1 - this.th / Math.PI;
+    this.sheet.shape(this.th, hR, hL, { c: this.c * this.dir, tw: this.tw * this.dir, st: this.st * this.dir, lift, sag: 0.32, flop: this.manual ? 0.5 : 1.45, prog });
   }
   update(now) {
     if (now < this.t0) return true;
     if (!this.started) this.depart();
     if (this.phase === "turn" && !this.manual) {
       const k = Math.min(1, (now - this.t0) / this.dur);
-      this.th = this.from + (this.to - this.from) * (this.release ? easeOut(k) : ease(k));
+      // a slow peel, a quick sweep, then the page floats down
+      this.th = this.from + (this.to - this.from) * (this.release ? easeOut(k) : 0.5 - 0.5 * Math.cos(Math.PI * Math.pow(k, 1.22)));
       if (k >= 1) { this.th = this.to; this.phase = "settle"; this.t1 = now; }
     }
     if (this.phase === "settle") {
       const q = Math.min(1, (now - this.t1) / SETTLE_MS), back = this.to === (this.dir > 0 ? 0 : Math.PI);
-      this.st = back ? 0 : 0.075 * Math.sin(Math.PI * q) * (1 - q) * (this.dur < 500 ? 0.4 : 1);
+      this.st = back ? 0 : 0.05 * Math.sin(Math.PI * q) * (1 - q) * (this.dur < 500 ? 0.4 : 1);
       if (q >= 1) { this.shape(); back ? this.cancel() : this.land(); return false; }
     }
     this.shape();
@@ -438,7 +451,7 @@ function openBook() {
   if (state !== "closed") return; state = "opening";
   initAudio(); document.body.classList.add("open"); $("#openbtn").hidden = true;
   let thumped = false;
-  tween(REDUCED ? 1 : 1500, (k) => {
+  tween(REDUCED ? 1 : 2000, (k) => {
     let p; // lift a little, swing over, land and bounce once
     if (k < 0.14) p = 0.055 * easeOut(k / 0.14);
     else if (k < 0.8) p = 0.055 + (Math.PI - 0.055) * ease((k - 0.14) / 0.66);
@@ -450,17 +463,17 @@ function closeBook() {
   if (state !== "open" || turns.length) return; state = "closing";
   const shut = () => {
     let thumped = false;
-    tween(REDUCED ? 1 : 1250, (k) => {
+    tween(REDUCED ? 1 : 1650, (k) => {
       let p; // the cover rises, passes upright and falls faster, then a small thump
       if (k < 0.82) p = Math.PI * (1 - ease(k / 0.82) ** 1.15);
-      else { const q = (k - 0.82) / 0.18; p = 0.03 * Math.sin(Math.PI * q) * (1 - q); if (!thumped) { thumped = true; play("close", { gain: 0.75, rate: 1 }); } }
+      else { const q = (k - 0.82) / 0.18; p = 0.03 * Math.sin(Math.PI * q) * (1 - q); if (!thumped) { thumped = true; play("close", { gain: 0.5, rate: 0.9 }); } }
       setPhi(Math.max(0, p)); view = 1 - ease(Math.min(1, k * 1.1));
     }, () => { setPhi(0); view = 0; state = "closed"; document.body.classList.remove("open"); $("#openbtn").hidden = false; $("#openbtn").focus({ preventScroll: true }); updateUI(); });
   };
   if (leftCount === 0) return shut();
   // riffle back: the read sheets fall back to the right, one after another, each a little quicker
-  let delay = 0, dur = 560;
-  for (let i = 0, n = leftCount; i < n; i++) { turns.push(new Turn(-1, { delay, dur, gain: 0.35 })); delay += 72 * 0.94 ** i; dur *= 0.965; }
+  let delay = 0, dur = 720;
+  for (let i = 0, n = leftCount; i < n; i++) { turns.push(new Turn(-1, { delay, dur, gain: 0.35 })); delay += 100 * 0.94 ** i; dur *= 0.965; }
   afterTurns = () => setTimeout(shut, 120);
   updateUI();
 }
@@ -475,10 +488,10 @@ function fit(wf, df, elev) {
 const D2R = Math.PI / 180;
 function placeCamera() {
   const phone = innerWidth < 700;
-  const closed = { x: WC / 2, y: B + T, z: 0, el: (phone ? 70 : 60) * D2R }, open = { x: 0, y: B, z: 0.02, el: (phone ? 72 : 53) * D2R };
-  closed.d = fit(WC + 0.08, HC, closed.el) * 1.06; open.d = fit(2 * WC + 0.06, HC, open.el);
+  const closed = { x: WC / 2, y: B + T, z: 0, el: (phone ? 74 : 67) * D2R }, open = { x: 0, y: B, z: 0.02, el: (phone ? 76 : 65) * D2R };
+  closed.d = fit(WC + 0.08, HC, closed.el) * 1.06; open.d = fit(2 * WC + 0.06, HC, open.el) * 0.9;
   const v = view, L = (a, b) => a + (b - a) * v;
-  ptr.ex += (ptr.x - ptr.ex) * 0.05; ptr.ey += (ptr.y - ptr.ey) * 0.05;
+  ptr.ex += (ptr.x - ptr.ex) * 0.035; ptr.ey += (ptr.y - ptr.ey) * 0.035;
   const par = REDUCED || phone ? 0 : 1;
   const el = L(closed.el, open.el) - ptr.ey * 2.2 * D2R * par, az = ptr.ex * 3.2 * D2R * par, d = L(closed.d, open.d);
   const tx = L(closed.x, open.x), ty = L(closed.y, open.y), tz = L(closed.z, open.z);
@@ -535,7 +548,7 @@ function endDrag(e) {
   if (!d.moved) { d.dir > 0 ? turnNext() : turnPrev(); return; }
   const t = d.turn, goOn = d.dir > 0 ? t.th > Math.PI / 2 || d.v > 5 && t.th > 0.5 : t.th < Math.PI / 2 || d.v > 5 && t.th < Math.PI - 0.5;
   t.manual = false; t.release = true; t.from = t.th; t.to = goOn ? (d.dir > 0 ? Math.PI : 0) : (d.dir > 0 ? 0 : Math.PI);
-  t.t0 = performance.now(); t.dur = REDUCED ? 1 : 180 + 420 * Math.abs(t.to - t.from) / Math.PI;
+  t.t0 = performance.now(); t.dur = REDUCED ? 1 : 260 + 560 * Math.abs(t.to - t.from) / Math.PI;
   if (goOn) play("page", { gain: 0.4, rate: 1.1 });
 }
 canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
@@ -549,8 +562,11 @@ async function initAudio() {
 }
 function play(k, o = {}) {
   if (!sound || !AC || !BUF[k]) return; if (AC.state === "suspended") AC.resume();
-  const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = BUF[k]; s.playbackRate.value = o.rate || 1; g.gain.value = o.gain ?? 0.8;
-  s.connect(g).connect(AC.destination); s.start();
+  const s = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter(), t = AC.currentTime, v = (o.gain ?? 0.8) * 0.45;
+  s.buffer = BUF[k]; s.playbackRate.value = (o.rate || 1) * 0.94;
+  f.type = "lowpass"; f.frequency.value = 2200; f.Q.value = 0.5;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.03);
+  s.connect(f).connect(g).connect(AC.destination); s.start();
 }
 
 /* ---------- controls ---------- */
